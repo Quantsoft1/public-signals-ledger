@@ -23,6 +23,43 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # shortcut: recopies every published CSV per deploy; add incremental caching if release volume grows.
+      - uses: actions/github-script@v7
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const output = path.join(process.env.GITHUB_WORKSPACE, 'public-data');
+            fs.mkdirSync(output, { recursive: true });
+            const releases = await github.paginate(github.rest.repos.listReleases, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100,
+            });
+            const files = [];
+            for (const release of releases.filter(item => !item.draft && item.published_at)) {
+              for (const asset of release.assets.filter(item => item.name.toLowerCase().endsWith('.csv'))) {
+                const response = await fetch(asset.url, {
+                  headers: {
+                    Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                    Accept: 'application/octet-stream',
+                    'X-GitHub-Api-Version': '2022-11-28',
+                  },
+                });
+                if (!response.ok) throw new Error(`Failed to fetch ${asset.name}: ${response.status}`);
+                const filename = `${release.id}-${asset.id}.csv`;
+                fs.writeFileSync(path.join(output, filename), Buffer.from(await response.arrayBuffer()));
+                files.push({
+                  release: release.name || release.tag_name,
+                  publishedAt: release.published_at,
+                  filename: asset.name,
+                  path: `public-data/${filename}`,
+                });
+              }
+            }
+            fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(files, null, 2));
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .

@@ -3,118 +3,311 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Descarga los datos públicos de señales cerradas del ledger de EyeQuant.">
-    <title>Public Signals Ledger</title>
+    <meta name="description" content="Explora y descarga los datos públicos del ledger de señales cerradas de EyeQuant.">
+    <title>Ledger público · EyeQuant</title>
     <style>
-      :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172b3a; background: #f4f7f8; }
+      :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #112c31; background: #f3f6f3; font-synthesis: none; }
       * { box-sizing: border-box; }
       body { margin: 0; }
-      main { width: min(920px, calc(100% - 32px)); margin: 0 auto; padding: 64px 0; }
-      .eyebrow { color: #087e70; font-size: .8rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
-      h1 { margin: 12px 0; font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -.045em; line-height: 1.05; }
-      .intro { max-width: 620px; color: #506371; font-size: 1.1rem; line-height: 1.6; }
-      .latest { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; margin: 36px 0 48px; padding: 28px; border: 1px solid #dce6e8; border-radius: 16px; background: white; box-shadow: 0 8px 24px #1639490a; }
-      .latest h2 { margin: 0 0 6px; font-size: 1.2rem; }
-      .latest p, .note { margin: 0; color: #60727e; line-height: 1.5; }
-      a.button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 20px; border-radius: 9px; background: #087e70; color: white; font-weight: 700; text-decoration: none; }
-      a.button:hover { background: #06695e; }
-      a:focus-visible { outline: 3px solid #f3a712; outline-offset: 3px; }
-      h2.section-title { margin: 0 0 16px; font-size: 1.35rem; }
-      #status { margin: 0 0 16px; color: #60727e; }
-      #releases { display: grid; gap: 12px; }
-      .release { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px; border: 1px solid #dce6e8; border-radius: 12px; background: white; }
-      .release h3 { margin: 0 0 5px; font-size: 1rem; }
-      .release time { color: #60727e; font-size: .9rem; }
-      .downloads { display: flex; flex-wrap: wrap; gap: 10px; }
-      .downloads a { color: #087e70; font-size: .92rem; font-weight: 700; }
-      .note { margin-top: 32px; font-size: .9rem; }
-      @media (max-width: 560px) { main { padding: 40px 0; } .latest { align-items: stretch; padding: 22px; } .latest .button { width: 100%; } }
+      button, input, select { font: inherit; }
+      .topbar { height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(24px, calc((100vw - 1120px) / 2)); border-bottom: 1px solid #e2e9e4; background: #fbfcfa; }
+      .brand { display: flex; align-items: center; gap: 11px; color: #13383a; font-size: .95rem; font-weight: 750; letter-spacing: -.02em; }
+      .brand-mark { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 10px; background: #c9f05a; color: #143331; font-size: .8rem; }
+      .top-label { color: #667b77; font-size: .82rem; }
+      main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 62px 0 80px; }
+      .hero { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 36px; }
+      .eyebrow { margin: 0 0 13px; color: #4d7167; font-size: .76rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+      h1 { max-width: 690px; margin: 0; font-size: clamp(2.45rem, 6vw, 4.5rem); font-weight: 650; letter-spacing: -.065em; line-height: .99; }
+      .hero-copy { max-width: 355px; margin: 0 0 5px; color: #5f7470; line-height: 1.65; }
+      .workspace { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 18px; align-items: start; }
+      .panel { border: 1px solid #e0e8e2; border-radius: 16px; background: #fff; box-shadow: 0 8px 25px #183d2b08; }
+      .controls { padding: 24px; }
+      .section-label { display: flex; align-items: center; gap: 9px; margin: 0 0 16px; color: #153b37; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+      .step { display: grid; width: 23px; height: 23px; place-items: center; border-radius: 50%; background: #edf6d9; color: #3c632d; font-size: .72rem; letter-spacing: 0; }
+      label.field-label { display: block; margin: 0 0 8px; color: #526a65; font-size: .83rem; font-weight: 650; }
+      select, input[type="search"] { width: 100%; min-height: 46px; border: 1px solid #d9e4de; border-radius: 9px; background: #fff; color: #163b37; }
+      select { padding: 0 34px 0 12px; }
+      input[type="search"] { padding: 0 12px; }
+      select:focus, input:focus, button:focus-visible, a:focus-visible { outline: 3px solid #8cae4a; outline-offset: 2px; }
+      .file-meta { min-height: 38px; margin: 12px 0 23px; color: #758780; font-size: .8rem; line-height: 1.5; }
+      .divider { height: 1px; margin: 21px 0; background: #edf1ed; }
+      .column-heading { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 11px; }
+      .column-heading h2 { margin: 0; color: #183c38; font-size: .92rem; }
+      .column-actions { display: flex; gap: 12px; margin-bottom: 12px; }
+      .text-button { padding: 0; border: 0; background: none; color: #47736a; cursor: pointer; font-size: .77rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+      #columns { display: grid; max-height: 310px; gap: 5px; overflow: auto; padding-right: 5px; }
+      .column-option { display: flex; min-height: 37px; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 8px; color: #425c56; font-size: .84rem; overflow-wrap: anywhere; }
+      .column-option:hover { background: #f6f8f4; }
+      .column-option input { width: 16px; height: 16px; accent-color: #38756a; }
+      .empty-columns { color: #84938c; font-size: .84rem; }
+      .preview { min-width: 0; overflow: hidden; }
+      .preview-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-bottom: 1px solid #edf1ed; }
+      .preview-title h2 { margin: 0 0 5px; font-size: 1.05rem; letter-spacing: -.02em; }
+      .preview-title p { margin: 0; color: #778780; font-size: .82rem; }
+      .preview-tools { display: flex; align-items: center; gap: 9px; }
+      .preview-tools input { width: min(220px, 40vw); min-height: 40px; }
+      .pill { padding: 7px 10px; border-radius: 999px; background: #f0f4ec; color: #50705f; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+      .table-wrap { min-height: 280px; overflow: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+      th, td { max-width: 260px; padding: 13px 16px; overflow: hidden; border-bottom: 1px solid #eef2ee; text-overflow: ellipsis; }
+      th { position: sticky; top: 0; background: #f8faf7; color: #527068; font-size: .72rem; font-weight: 750; letter-spacing: .045em; text-transform: uppercase; }
+      td { color: #29433e; font-size: .82rem; }
+      tbody tr:hover { background: #fafcf8; }
+      .table-message { display: grid; min-height: 280px; place-items: center; padding: 28px; color: #788982; font-size: .9rem; text-align: center; }
+      .preview-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 17px 24px; border-top: 1px solid #edf1ed; }
+      .preview-foot p { margin: 0; color: #74847d; font-size: .8rem; }
+      .download-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+      .button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 0 15px; border: 1px solid #d5e0d8; border-radius: 9px; background: white; color: #355b4e; cursor: pointer; font-size: .82rem; font-weight: 750; text-decoration: none; }
+      .button.primary { border-color: #173c37; background: #173c37; color: #fff; }
+      .button.primary:hover { background: #23574e; }
+      .button:disabled { cursor: not-allowed; opacity: .45; }
+      .status { min-height: 23px; margin: 14px 2px 0; color: #6c7e77; font-size: .82rem; }
+      .privacy-note { display: flex; align-items: flex-start; gap: 11px; max-width: 770px; margin: 24px 2px 0; color: #718078; font-size: .8rem; line-height: 1.6; }
+      .privacy-note span { flex: 0 0 auto; color: #68862f; font-size: 1rem; }
+      @media (max-width: 820px) { main { padding-top: 44px; } .hero { display: block; } .hero-copy { margin-top: 18px; } .workspace { grid-template-columns: 1fr; } .controls { padding: 21px; } #columns { max-height: 230px; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 520px) { .topbar { height: 60px; padding: 0 18px; } main { width: min(100% - 28px, 1120px); padding: 38px 0 54px; } h1 { font-size: 2.7rem; } .top-label { font-size: .72rem; } #columns { grid-template-columns: 1fr; } .preview-head, .preview-foot { padding: 18px; } .preview-tools { width: 100%; } .preview-tools input { width: 100%; } .download-actions { width: 100%; } .download-actions .button { flex: 1; } th, td { padding: 11px 12px; } }
     </style>
   </head>
   <body>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">EQ</span> EyeQuant Ledger</div>
+      <span class="top-label">Datos públicos · Señales cerradas</span>
+    </header>
     <main>
-      <p class="eyebrow">EyeQuant · Ledger público</p>
-      <h1>Datos de señales, listos para descargar</h1>
-      <p class="intro">Consulta y descarga el registro verificable de señales cerradas. Cada archivo CSV incluye resultados históricos acumulados; las señales abiertas no se publican.</p>
-
-      <section class="latest" aria-labelledby="latest-title">
+      <section class="hero" aria-labelledby="page-title">
         <div>
-          <h2 id="latest-title">Última versión publicada</h2>
-          <p id="latest-info" aria-live="polite">Buscando publicaciones…</p>
+          <p class="eyebrow">Transparencia del ledger</p>
+          <h1 id="page-title">Explora los datos.<br>Elige lo que necesitas.</h1>
         </div>
-        <a id="latest-download" class="button" href="https://github.com/Quantsoft1/public-signals-ledger/releases" hidden>Descargar CSV</a>
+        <p class="hero-copy">Selecciona una publicación, revisa sus columnas y descarga un CSV hecho a tu medida. Los archivos contienen solo señales cerradas.</p>
       </section>
 
-      <section aria-labelledby="history-title">
-        <h2 class="section-title" id="history-title">Versiones anteriores</h2>
-        <p id="status" role="status">Cargando versiones…</p>
-        <div id="releases"></div>
-      </section>
+      <div class="workspace">
+        <aside class="panel controls" aria-label="Selección de datos y columnas">
+          <p class="section-label"><span class="step">1</span> Elige un archivo</p>
+          <label class="field-label" for="dataset">Publicación y archivo CSV</label>
+          <select id="dataset" disabled><option>Cargando archivos…</option></select>
+          <p class="file-meta" id="file-meta" aria-live="polite">Consultando publicaciones del ledger…</p>
+          <a id="original-download" class="button" href="#" download hidden>Descargar CSV original</a>
 
-      <p class="note">Los datos corresponden a señales cerradas y se ofrecen como evidencia pública. Revisa la publicación en GitHub para consultar sus manifiestos y archivos de verificación.</p>
+          <div class="divider"></div>
+          <div class="column-heading">
+            <p class="section-label" style="margin:0"><span class="step">2</span> Elige columnas</p>
+            <span class="pill" id="selected-count">0</span>
+          </div>
+          <div class="column-actions">
+            <button class="text-button" id="select-all" type="button" disabled>Seleccionar todas</button>
+            <button class="text-button" id="select-none" type="button" disabled>Limpiar</button>
+          </div>
+          <div id="columns" aria-live="polite"><span class="empty-columns">Las columnas aparecerán al cargar un archivo.</span></div>
+        </aside>
+
+        <section class="panel preview" aria-labelledby="preview-title">
+          <div class="preview-head">
+            <div class="preview-title">
+              <h2 id="preview-title">Vista previa</h2>
+              <p id="preview-summary">Selecciona un archivo para explorar sus datos.</p>
+            </div>
+            <div class="preview-tools">
+              <input id="search" type="search" placeholder="Buscar en los registros" aria-label="Buscar en los registros" disabled>
+              <span class="pill" id="row-count">— registros</span>
+            </div>
+          </div>
+          <div class="table-wrap" id="table-wrap"><div class="table-message" role="status">Los datos del archivo seleccionado aparecerán aquí.</div></div>
+          <div class="preview-foot">
+            <p id="preview-footnote">Vista previa de hasta 12 filas.</p>
+            <div class="download-actions">
+              <button class="button primary" id="download-selection" type="button" disabled>Descargar selección</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <p class="privacy-note"><span aria-hidden="true">●</span> Elige solo las columnas que quieres compartir. La descarga se prepara en tu navegador; no se envía a EyeQuant.</p>
     </main>
     <script>
-      const repo = "Quantsoft1/public-signals-ledger";
-      const releasesUrl = `https://api.github.com/repos/${repo}/releases?per_page=100`;
-      const githubReleasesUrl = `https://github.com/${repo}/releases`;
-      const info = document.querySelector("#latest-info");
-      const latestDownload = document.querySelector("#latest-download");
+      const datasetSelect = document.querySelector("#dataset");
+      const fileMeta = document.querySelector("#file-meta");
+      const originalDownload = document.querySelector("#original-download");
+      const columnsBox = document.querySelector("#columns");
+      const selectAll = document.querySelector("#select-all");
+      const selectNone = document.querySelector("#select-none");
+      const selectedCount = document.querySelector("#selected-count");
+      const search = document.querySelector("#search");
+      const rowCount = document.querySelector("#row-count");
+      const tableWrap = document.querySelector("#table-wrap");
+      const previewSummary = document.querySelector("#preview-summary");
+      const previewFootnote = document.querySelector("#preview-footnote");
+      const downloadSelection = document.querySelector("#download-selection");
       const status = document.querySelector("#status");
-      const list = document.querySelector("#releases");
+      let datasets = [];
+      let headers = [];
+      let rows = [];
+      let selected = new Set();
 
-      function addDownload(parent, asset) {
-        const link = document.createElement("a");
-        link.href = asset.browser_download_url;
-        link.textContent = `Descargar ${asset.name}`;
-        link.setAttribute("download", "");
-        parent.append(link);
+      function parseCsv(text) {
+        const records = [];
+        let record = [];
+        let field = "";
+        let quoted = false;
+        text = text.replace(/^\uFEFF/, "");
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          if (quoted) {
+            if (char === '"' && text[i + 1] === '"') { field += '"'; i++; }
+            else if (char === '"') quoted = false;
+            else field += char;
+          } else if (char === '"' && field === "") quoted = true;
+          else if (char === ",") { record.push(field); field = ""; }
+          else if (char === "\n" || char === "\r") {
+            if (char === "\r" && text[i + 1] === "\n") i++;
+            record.push(field); records.push(record); record = []; field = "";
+          } else field += char;
+        }
+        if (field.length || record.length) { record.push(field); records.push(record); }
+        return records.filter(row => row.some(value => value !== ""));
+      }
+
+      function csvField(value) {
+        const text = String(value ?? "");
+        return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
       }
 
       function formatDate(value) {
-        return new Intl.DateTimeFormat("es-CL", { dateStyle: "long", timeZone: "UTC" }).format(new Date(value));
+        return value ? new Intl.DateTimeFormat("es-CL", { dateStyle: "long", timeZone: "UTC" }).format(new Date(value)) : "Fecha no disponible";
       }
 
-      async function loadReleases() {
+      function currentColumns() {
+        return headers.map((name, index) => ({ name, index })).filter(column => selected.has(column.index));
+      }
+
+      function renderTable() {
+        const query = search.value.trim().toLocaleLowerCase("es-CL");
+        const columns = currentColumns();
+        const filtered = rows.filter(row => !query || row.some(value => value.toLocaleLowerCase("es-CL").includes(query)));
+        selectedCount.textContent = `${columns.length}/${headers.length}`;
+        rowCount.textContent = `${filtered.length.toLocaleString("es-CL")} registros`;
+        downloadSelection.disabled = !columns.length;
+        previewSummary.textContent = `${rows.length.toLocaleString("es-CL")} filas · ${headers.length} columnas disponibles`;
+        tableWrap.replaceChildren();
+        if (!columns.length) {
+          tableWrap.innerHTML = '<div class="table-message">Selecciona una o más columnas para ver la tabla.</div>';
+          previewFootnote.textContent = "Elige columnas en el panel para preparar tu descarga.";
+          return;
+        }
+        if (!filtered.length) {
+          tableWrap.innerHTML = '<div class="table-message">No hay registros que coincidan con la búsqueda.</div>';
+          previewFootnote.textContent = "Prueba con otra búsqueda.";
+          return;
+        }
+        const table = document.createElement("table");
+        const thead = table.createTHead().insertRow();
+        for (const column of columns) { const cell = document.createElement("th"); cell.scope = "col"; cell.textContent = column.name || `Columna ${column.index + 1}`; thead.append(cell); }
+        const body = table.createTBody();
+        for (const row of filtered.slice(0, 12)) {
+          const tr = body.insertRow();
+          for (const column of columns) { const cell = tr.insertCell(); cell.textContent = row[column.index] ?? ""; }
+        }
+        tableWrap.append(table);
+        previewFootnote.textContent = `Mostrando ${Math.min(filtered.length, 12)} de ${filtered.length.toLocaleString("es-CL")} filas; la descarga respeta la búsqueda.`;
+      }
+
+      function renderColumns() {
+        columnsBox.replaceChildren();
+        if (!headers.length) {
+          columnsBox.innerHTML = '<span class="empty-columns">Este archivo no tiene encabezados.</span>';
+          selectAll.disabled = selectNone.disabled = true;
+          return;
+        }
+        headers.forEach((name, index) => {
+          const label = document.createElement("label");
+          label.className = "column-option";
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = selected.has(index);
+          checkbox.addEventListener("change", () => { checkbox.checked ? selected.add(index) : selected.delete(index); renderTable(); });
+          const text = document.createElement("span");
+          text.textContent = name || `Columna ${index + 1}`;
+          label.append(checkbox, text);
+          columnsBox.append(label);
+        });
+        selectAll.disabled = selectNone.disabled = false;
+      }
+
+      async function loadDataset(index) {
+        const dataset = datasets[index];
+        if (!dataset) return;
+        status.textContent = "Cargando archivo…";
+        downloadSelection.disabled = true;
         try {
-          const response = await fetch(releasesUrl, { headers: { Accept: "application/vnd.github+json" } });
-          if (!response.ok) throw new Error("No se pudieron cargar las publicaciones.");
-          const releases = (await response.json()).filter(release => release.assets.some(asset => asset.name.toLowerCase().endsWith(".csv")));
-          if (!releases.length) {
-            info.textContent = "Aún no hay archivos CSV publicados.";
-            status.textContent = "Cuando se publique la primera versión, aparecerá aquí.";
-            return;
-          }
-
-          const newest = releases[0];
-          const newestCsv = newest.assets.find(asset => asset.name.toLowerCase().endsWith(".csv"));
-          info.textContent = `${newest.name || newest.tag_name} · ${formatDate(newest.published_at)}`;
-          latestDownload.href = newestCsv.browser_download_url;
-          latestDownload.hidden = false;
-          status.textContent = `${releases.length} ${releases.length === 1 ? "versión disponible" : "versiones disponibles"}.`;
-
-          for (const release of releases) {
-            const item = document.createElement("article");
-            item.className = "release";
-            const details = document.createElement("div");
-            const title = document.createElement("h3");
-            const date = document.createElement("time");
-            title.textContent = release.name || release.tag_name;
-            date.dateTime = release.published_at;
-            date.textContent = formatDate(release.published_at);
-            details.append(title, date);
-            const downloads = document.createElement("div");
-            downloads.className = "downloads";
-            release.assets.filter(asset => asset.name.toLowerCase().endsWith(".csv")).forEach(asset => addDownload(downloads, asset));
-            item.append(details, downloads);
-            list.append(item);
-          }
+          const response = await fetch(dataset.path);
+          if (!response.ok) throw new Error("No se pudo cargar el CSV.");
+          const records = parseCsv(await response.text());
+          headers = records.shift() || [];
+          rows = records.map(row => Array.from({ length: headers.length }, (_, column) => row[column] ?? ""));
+          selected = new Set(headers.map((_, column) => column));
+          originalDownload.href = dataset.path;
+          originalDownload.hidden = false;
+          search.disabled = false;
+          search.value = "";
+          fileMeta.textContent = `${dataset.release} · ${formatDate(dataset.publishedAt)} · ${rows.length.toLocaleString("es-CL")} filas`;
+          renderColumns();
+          renderTable();
+          status.textContent = `${dataset.filename} está listo para explorar.`;
         } catch {
-          info.textContent = "No se pudieron consultar las publicaciones.";
-          status.textContent = "Prueba de nuevo más tarde o consulta las publicaciones en GitHub.";
+          headers = []; rows = []; selected.clear();
+          renderColumns();
+          tableWrap.innerHTML = '<div class="table-message">No se pudo abrir este archivo. Inténtalo de nuevo o descarga el CSV original.</div>';
+          status.textContent = "Error al cargar los datos.";
         }
       }
 
-      loadReleases();
+      async function loadManifest() {
+        try {
+          const response = await fetch("public-data/manifest.json");
+          if (!response.ok) throw new Error("No se encontró el índice de datos.");
+          datasets = await response.json();
+          if (!datasets.length) {
+            datasetSelect.innerHTML = "<option>No hay CSV publicados</option>";
+            fileMeta.textContent = "Las publicaciones con CSV aparecerán aquí.";
+            status.textContent = "Todavía no hay archivos para explorar.";
+            return;
+          }
+          datasetSelect.replaceChildren();
+          datasets.forEach((dataset, index) => {
+            const option = document.createElement("option");
+            option.value = index;
+            option.textContent = `${dataset.release} · ${dataset.filename}`;
+            datasetSelect.append(option);
+          });
+          datasetSelect.disabled = false;
+          await loadDataset(0);
+        } catch {
+          datasetSelect.innerHTML = "<option>Datos no disponibles</option>";
+          fileMeta.textContent = "No se pudo consultar el catálogo de publicaciones.";
+          status.textContent = "Vuelve a intentarlo más tarde.";
+        }
+      }
+
+      datasetSelect.addEventListener("change", () => loadDataset(Number(datasetSelect.value)));
+      search.addEventListener("input", renderTable);
+      selectAll.addEventListener("click", () => { selected = new Set(headers.map((_, index) => index)); renderColumns(); renderTable(); });
+      selectNone.addEventListener("click", () => { selected.clear(); renderColumns(); renderTable(); });
+      downloadSelection.addEventListener("click", () => {
+        const columns = currentColumns();
+        if (!columns.length) return;
+        const query = search.value.trim().toLocaleLowerCase("es-CL");
+        const filtered = rows.filter(row => !query || row.some(value => value.toLocaleLowerCase("es-CL").includes(query)));
+        const csv = [columns.map(column => csvField(column.name)).join(","), ...filtered.map(row => columns.map(column => csvField(row[column.index])).join(","))].join("\r\n");
+        const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${datasets[Number(datasetSelect.value)].filename.replace(/\.csv$/i, "")}-seleccion.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+
+      loadManifest();
     </script>
   </body>
 </html>
