@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/page-implementation'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -23,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      # shortcut: recopies every published CSV per deploy; add incremental caching if release volume grows.
+      # shortcut: recopies every published CSV and evidence file per deploy; add incremental caching if release volume grows.
       - uses: actions/github-script@v7
         env:
           GH_TOKEN: ${{ github.token }}
@@ -38,28 +39,89 @@ jobs:
               repo: context.repo.repo,
               per_page: 100,
             });
-            const files = [];
-            for (const release of releases.filter(item => !item.draft && item.published_at)) {
-              for (const asset of release.assets.filter(item => item.name.toLowerCase().endsWith('.csv'))) {
-                const response = await fetch(asset.url, {
-                  headers: {
-                    Authorization: `Bearer ${process.env.GH_TOKEN}`,
-                    Accept: 'application/octet-stream',
-                    'X-GitHub-Api-Version': '2022-11-28',
-                  },
-                });
-                if (!response.ok) throw new Error(`Failed to fetch ${asset.name}: ${response.status}`);
+            const published = releases.filter(item => !item.draft && item.published_at).sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
+            const isEvidence = name => /^(manifest(?:\.sigstore)?\.json|checksums?\.(?:txt|sha256)|sha256sums\.txt)$/i.test(name) || /\.(?:sha256|sha256sum|sig|sigstore\.json|ots)$/i.test(name);
+            const download = async asset => {
+              const response = await fetch(asset.url, {
+                headers: {
+                  Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                  Accept: 'application/octet-stream',
+                  'X-GitHub-Api-Version': '2022-11-28',
+                },
+              });
+              if (!response.ok) throw new Error(`Failed to fetch ${asset.name}: ${response.status}`);
+              return Buffer.from(await response.arrayBuffer());
+            };
+            const expectedHashes = (asset, releaseAssets, manifest, onlyCsv) => {
+              const found = [];
+              const add = (source, value, assetName = null) => {
+                const hash = String(value || '').replace(/^sha256:/i, '').toLowerCase();
+                if (/^[a-f0-9]{64}$/.test(hash) && !found.some(item => item.hash === hash && item.source === source)) found.push({ source, hash, assetName });
+              };
+              if (asset.digest) add('github', asset.digest);
+              const manifestStem = path.basename(String(manifest?.artifact || '')).replace(/\.csv$/i, '').toLowerCase();
+              const assetStem = asset.name.replace(/\.csv$/i, '').toLowerCase();
+              if (manifest && (!manifestStem || manifestStem === assetStem)) add('manifest', manifest.public_csv_sha256, 'manifest.json');
+              for (const sidecar of releaseAssets.filter(item => /\.(?:sha256|sha256sum)$/i.test(item.name) || /^(?:checksums?|sha256sums)\.txt$/i.test(item.name))) {
+                const content = sidecar.content.toString('utf8');
+                for (const line of content.split(/\r?\n/)) {
+                  const match = line.match(/^\s*([a-f0-9]{64})\s+(?:\*?)(.+?)\s*$/i);
+                  if (match && path.basename(match[2]).toLowerCase() === asset.name.toLowerCase()) add('checksum', match[1], sidecar.name);
+                }
+                if (onlyCsv && !content.includes(' ') && /^[a-f0-9]{64}\s*$/i.test(content)) add('checksum', content.trim(), sidecar.name);
+              }
+              return found;
+            };
+            const catalog = [];
+            for (const release of published) {
+              const csvAssets = release.assets.filter(asset => asset.name.toLowerCase().endsWith('.csv'));
+              if (!csvAssets.length) continue;
+              const evidenceAssets = release.assets.filter(asset => isEvidence(asset.name));
+              const evidence = [];
+              for (const asset of evidenceAssets) {
+                const content = await download(asset);
+                const ext = path.extname(asset.name).toLowerCase() || '.bin';
+                const filename = `${release.id}-${asset.id}${ext}`;
+                fs.writeFileSync(path.join(output, filename), content);
+                evidence.push({ name: asset.name, path: `public-data/${filename}` });
+                asset.content = content;
+              }
+              const manifestAsset = evidenceAssets.find(asset => asset.name.toLowerCase() === 'manifest.json');
+              let publicationManifest = null;
+              try {
+                if (manifestAsset) publicationManifest = JSON.parse(manifestAsset.content.toString('utf8'));
+              } catch {}
+              if (publicationManifest?.open_signals_published === true || publicationManifest?.open_signals_published === 'true') {
+                throw new Error(`Release ${release.tag_name} declares that open signals were published; refusing to copy its assets to public Pages.`);
+              }
+              const files = [];
+              for (const asset of csvAssets) {
+                const content = await download(asset);
                 const filename = `${release.id}-${asset.id}.csv`;
-                fs.writeFileSync(path.join(output, filename), Buffer.from(await response.arrayBuffer()));
+                fs.writeFileSync(path.join(output, filename), content);
+                const matchingManifest = publicationManifest && (
+                  path.basename(String(publicationManifest.artifact || '')).replace(/\.csv$/i, '').toLowerCase() === asset.name.replace(/\.csv$/i, '').toLowerCase() ||
+                  (!publicationManifest.artifact && csvAssets.length === 1)
+                ) ? publicationManifest : null;
                 files.push({
-                  release: release.name || release.tag_name,
-                  publishedAt: release.published_at,
-                  filename: asset.name,
+                  name: asset.name,
                   path: `public-data/${filename}`,
+                  size: asset.size,
+                  hashes: expectedHashes(asset, evidenceAssets, matchingManifest, csvAssets.length === 1),
+                  rowCount: matchingManifest?.row_count ?? null,
+                  coverage: matchingManifest?.historical_range ?? null,
                 });
               }
+              catalog.push({
+                tag: release.tag_name,
+                name: release.name || release.tag_name,
+                publishedAt: release.published_at,
+                url: release.html_url,
+                files,
+                evidence,
+              });
             }
-            fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(files, null, 2));
+            fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(catalog, null, 2));
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
