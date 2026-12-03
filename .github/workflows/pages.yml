@@ -153,7 +153,7 @@ jobs:
             const { execFileSync } = require('child_process');
             const releasesDir = process.env.RELEASES_DIR;
             const runGit = args => execFileSync('git', ['-C', releasesDir, ...args], { encoding: 'utf8' }).trim();
-            const releaseTags = runGit(['tag', '--merged', 'HEAD', '--sort=-version:refname'])
+            const releaseTags = runGit(['tag', '--list', '*-release', '--sort=-version:refname'])
               .split(/\r?\n/).filter(tag => /^\d{4}-\d{2}-\d{2}-.+-release$/i.test(tag));
             const headManifestSha = runGit(['rev-parse', 'HEAD:views/manifest.json']);
             const newestTagManifestSha = releaseTags.length ? runGit(['rev-parse', `${releaseTags[0]}:views/manifest.json`]) : '';

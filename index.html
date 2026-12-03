@@ -687,7 +687,7 @@
       }
       async function loadCatalog() {
         try {
-          const response = await fetch("public-data/manifest.json"); if (!response.ok) throw new Error("Catalog unavailable"); releases = await response.json();
+          const response = await fetch(`public-data/manifest.json?v=${Date.now()}`, { cache: "no-store" }); if (!response.ok) throw new Error("Catalog unavailable"); releases = await response.json();
           if (!releases.length) {
             catalogMessage = "noCatalog";
             applyLanguage();
