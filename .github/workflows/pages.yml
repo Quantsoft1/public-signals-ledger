@@ -25,6 +25,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: releases
+          path: releases-source
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/configure-pages@v5
       - name: Stage public site files
         id: stage
@@ -41,6 +47,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PAGES_DIR: ${{ steps.stage.outputs.directory }}
+          RELEASES_DIR: releases-source
         with:
           script: |
             const fs = require('fs');
@@ -143,6 +150,92 @@ jobs:
                 evidence,
               });
             }
+            const { execFileSync } = require('child_process');
+            const releasesDir = process.env.RELEASES_DIR;
+            const runGit = args => execFileSync('git', ['-C', releasesDir, ...args], { encoding: 'utf8' }).trim();
+            const releaseTags = runGit(['tag', '--merged', 'HEAD', '--sort=-version:refname'])
+              .split(/\r?\n/).filter(tag => /^\d{4}-\d{2}-\d{2}-.+-release$/i.test(tag));
+            const headManifestSha = runGit(['rev-parse', 'HEAD:views/manifest.json']);
+            const newestTagManifestSha = releaseTags.length ? runGit(['rev-parse', `${releaseTags[0]}:views/manifest.json`]) : '';
+            const versions = [];
+            if (!releaseTags.length || headManifestSha !== newestTagManifestSha) {
+              const headManifest = JSON.parse(runGit(['show', 'HEAD:views/manifest.json']));
+              const datePart = String(headManifest.generated_at_utc || '').slice(0, 10);
+              versions.push({ ref: 'HEAD', key: `releases-${datePart || 'latest'}-${runGit(['rev-parse', 'HEAD']).slice(0, 12)}`, tag: null });
+            }
+            for (const tag of releaseTags) versions.push({ ref: tag, key: tag, tag });
+            for (const version of versions) {
+              const matchedRelease = version.tag ? published.find(item => item.tag_name === version.tag) : null;
+              if (matchedRelease && catalog.some(item => item.tag === version.tag)) continue;
+              const snapshot = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ledger-release-'));
+              const archivePath = path.join(require('os').tmpdir(), `ledger-${version.key}.tar`);
+              execFileSync('git', ['-C', releasesDir, 'archive', '--format=tar', '--output', archivePath, version.ref, 'views', 'ledger/ledger', 'proofs']);
+              execFileSync('tar', ['-xf', archivePath, '-C', snapshot]);
+              fs.rmSync(archivePath, { force: true });
+              const viewsDir = path.join(snapshot, 'views');
+              const viewsManifest = JSON.parse(fs.readFileSync(path.join(viewsDir, 'manifest.json'), 'utf8'));
+              const proofDir = path.join(snapshot, 'proofs', version.tag || version.key);
+              const evidenceManifestPath = path.join(proofDir, 'evidence-manifest.json');
+              let evidenceManifest = null;
+              try { evidenceManifest = JSON.parse(fs.readFileSync(evidenceManifestPath, 'utf8')); } catch {}
+              const publishedHashes = new Map((evidenceManifest?.files || []).map(item => [item.file, item.sha256]));
+              const coverageDates = [];
+              for (const eventFile of viewsManifest.source_event_files || []) {
+                try {
+                  const content = fs.readFileSync(path.join(snapshot, eventFile.file), 'utf8');
+                  for (const line of content.split(/\r?\n/).filter(Boolean)) {
+                    const event = JSON.parse(line);
+                    for (const value of [event.entry_date, event.exit_date]) if (/^\d{4}-\d{2}-\d{2}/.test(String(value || ''))) coverageDates.push(String(value).slice(0, 10));
+                  }
+                } catch {}
+              }
+              const coverage = coverageDates.length ? { start: coverageDates.sort()[0], end: coverageDates.sort().at(-1) } : null;
+              const prefix = `branch-${version.key}-`;
+              const copyPublicFile = (sourcePath, outputName) => {
+                const filename = `${prefix}${outputName}`;
+                fs.copyFileSync(sourcePath, path.join(output, filename));
+                return `public-data/${filename}`;
+              };
+              const evidence = [];
+              evidence.push({ name: 'views/manifest.json', path: copyPublicFile(path.join(viewsDir, 'manifest.json'), 'views-manifest.json') });
+              if (fs.existsSync(proofDir)) {
+                for (const name of fs.readdirSync(proofDir).sort()) {
+                  const sourcePath = path.join(proofDir, name);
+                  if (!fs.statSync(sourcePath).isFile()) continue;
+                  evidence.push({ name: `proofs/${version.tag || version.key}/${name}`, path: copyPublicFile(sourcePath, name) });
+                }
+              }
+              const files = [];
+              for (const name of fs.readdirSync(viewsDir).filter(name => name.toLowerCase().endsWith('.csv')).sort()) {
+                const sourcePath = path.join(viewsDir, name);
+                const content = fs.readFileSync(sourcePath);
+                const view = viewsManifest.views?.[name.replace(/\.csv$/i, '')];
+                const hash = view?.sha256 || publishedHashes.get(`views/${name}`);
+                const lines = content.toString('utf8').split(/\r?\n/).filter(Boolean).length;
+                files.push({
+                  name,
+                  path: copyPublicFile(sourcePath, name),
+                  size: content.length,
+                  hashes: /^[a-f0-9]{64}$/i.test(String(hash || '')) ? [{ source: 'manifest', hash: String(hash).toLowerCase(), assetName: 'views/manifest.json' }] : [],
+                  rowCount: Number.isInteger(view?.row_count) ? view.row_count : Math.max(0, lines - 1),
+                  coverage,
+                });
+              }
+              let archive = null;
+              const archiveAsset = matchedRelease?.assets.find(asset => asset.name.toLowerCase().endsWith('.zip'));
+              if (archiveAsset) {
+                const filename = `${prefix}${archiveAsset.id}.zip`;
+                fs.writeFileSync(path.join(output, filename), await download(archiveAsset));
+                const signatureNames = new Set([`${archiveAsset.name}.ots`, `${archiveAsset.name}.sigstore.json`].map(name => name.toLowerCase()));
+                archive = { name: archiveAsset.name, path: `public-data/${filename}`, signatures: evidence.filter(item => signatureNames.has(path.basename(item.name).toLowerCase())) };
+              }
+              const generatedAt = viewsManifest.generated_at_utc || matchedRelease?.published_at || new Date(0).toISOString();
+              const label = matchedRelease?.name || version.tag || `Releases branch · ${String(generatedAt).slice(0, 10)}`;
+              const url = matchedRelease?.html_url || `https://github.com/${context.repo.owner}/${context.repo.repo}/tree/${version.tag || 'releases'}`;
+              catalog.push({ tag: version.tag || version.key, name: label, publishedAt: matchedRelease?.published_at || generatedAt, url, archive, closedSignalCount: viewsManifest.source_event_count, files, evidence });
+              fs.rmSync(snapshot, { recursive: true, force: true });
+            }
+            catalog.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
             fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(catalog, null, 2));
       - uses: actions/upload-pages-artifact@v3
         with:
