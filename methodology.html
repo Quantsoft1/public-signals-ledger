@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Methodology | EyeQuant Public Signals</title>
+  <link rel="stylesheet" href="./assets/theme.css">
+  <style>
+    main { max-width: 54rem; padding-block: clamp(1rem, 3vw, 2.1rem); }
+    .back-link { color: inherit; font-size: .88rem; font-weight: 700; text-underline-offset: .16em; }
+    .methodology-nav { margin-block: .65rem; }
+    article {
+      max-width: 76ch;
+      padding: clamp(1rem, 4vw, 2rem);
+      color: var(--panel-text);
+      background: var(--paper);
+      border: 1px solid var(--surface-line);
+      border-radius: 1rem;
+      line-height: 1.65;
+      overflow-wrap: break-word;
+    }
+    article h1 { margin-block: 0 1rem; }
+    article h2, article h3 { font-family: var(--heading); line-height: 1.2; }
+    article h2 { margin-block: 1.75rem .65rem; }
+    article h3 { margin-block: 1.25rem .5rem; }
+    article p { margin-block: 0 .9rem; }
+    article > :last-child { margin-bottom: 0; }
+    article li + li { margin-top: .5rem; }
+    article ul, article ol { padding-inline-start: 1.5rem; }
+    article a { color: var(--archive-text); text-underline-offset: .16em; }
+    article code { background: var(--field-bg); border-radius: .2rem; padding-inline: .2em; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><span class="mark" aria-hidden="true">EQ</span> EyeQuant Public Signals</div>
+    </div>
+  </header>
+  <main>
+    <div id="methodology-en">
+      <p class="methodology-nav"><a class="back-link" href="./index.html?lang=en">← Back to signals</a></p>
+      <article aria-labelledby="methodology-title-en">
+        <h1 id="methodology-title-en">EyeQuant Signal Ledger</h1>
+        <p>The EyeQuant Signal Ledger is the public record of the signals EyeQuant publishes. You can see when a signal opened, which models selected it, how it evolved, and what its return was at close. Each release includes evidence you can check yourself to confirm that the files you downloaded match the files EyeQuant signed.</p>
+
+        <h2>Which signals are published</h2>
+        <p>The history includes signals <strong>opened on or after November 17, 2026</strong> and selected by at least one of the <strong>Core, Select, or Prime</strong> models. More than one model may select the same signal. In the ticker CSV, each signal appears once, with one column per model.</p>
+        <ul>
+          <li><strong>Open signals.</strong> They are added after four calendar days have elapsed since their entry date. Their change is calculated as <code>(latest available closing price − entry price) ÷ entry price</code> and shown as a percentage. If the entry price was 100 and the latest available closing price was 105, the change is <strong>+5%</strong>.</li>
+          <li><strong>Closed signals.</strong> They are added when the exit date, exit price, and final return are available. If any of those values are missing, the system checks the signal on a later run and publishes it once the record is complete.</li>
+        </ul>
+        <p>Each signal has a stable identifier, <code>signal_id</code>, derived from its ticker and entry date. You can use this identifier to follow the same signal throughout the history. Each release manifest also specifies the version of the signal methodology used. The current version is <strong>1.0</strong>.</p>
+
+        <h2>How the history is preserved</h2>
+        <p>The ledger grows by adding events. When a signal published as open closes, the system adds a closure event with the same <code>signal_id</code> and keeps the opening record. If a signal is already closed when first published, it enters the ledger as a closure event.</p>
+        <p>The files in <code>ledger/</code> contain the event records. The CSVs in <code>views/</code> are cumulative views by ticker that show the last recorded state of each signal in the selected release. You can explore the data by asset and use the <code>signal_id</code> to find the corresponding events. <a href="https://github.com/Quantsoft1/public-signals-ledger/tree/releases/views">Browse CSVs by ticker</a></p>
+        <p>The first release establishes the initial history. Later releases add new events, include the cumulative views, and record the SHA-256 hash of the previous manifest. This link lets you check that the releases form a sequence and that earlier events retain their original hashes.</p>
+
+        <h2>How each release is protected</h2>
+        <h3>SHA-256 hashes</h3>
+        <p>The CSVs and event records are published in open formats. Cryptography lets you verify <strong>the integrity and origin</strong> of the data you read.</p>
+        <p>SHA-256 produces a digital fingerprint from the exact contents of a file. The evidence manifest records the path and hash of each data file in the package. If a price changes, a row is removed, or a line break is altered, the calculated SHA-256 hash will differ from the recorded one.</p>
+
+        <h3>Digital signature of the package</h3>
+        <p>EyeQuant puts the events, CSV views, and manifests into a ZIP and signs that exact file with <strong>Cosign and Sigstore</strong>. The signature and certificate are distributed in a separate file, <code>*.zip.sigstore.json</code>.</p>
+        <p>By verifying the signature against the expected identity and issuer, you can check who signed the package and confirm that the downloaded ZIP contains the same bytes. The signature also covers the manifest inside the ZIP, which you can use to verify each file separately. <a href="https://docs.sigstore.dev/cosign/verifying/verify/">How to verify a signature with Sigstore</a></p>
+
+        <h3>Immutable releases on GitHub</h3>
+        <p>EyeQuant publishes each signed package on GitHub. For releases published under the immutability policy, <strong>GitHub blocks file replacement</strong> and locks the tag to the release commit. New signals and closures are added in later releases, so each version retains its own record. <a href="https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases">How immutable GitHub releases work</a></p>
+
+        <h3>Timestamping with OpenTimestamps</h3>
+        <p>OpenTimestamps uses the ZIP hash to generate a proof in a <code>*.zip.ots</code> file. Once anchored in Bitcoin, the proof can establish that the ZIP already existed by the date attested by the timestamp. A release may be signed and available while its timestamp confirmation is pending.</p>
+        <p>For a historical import, the timestamp establishes that the <strong>package</strong> existed by that date. Individual opening and closing dates come from the events included in the ledger. <a href="https://opentimestamps.org/">How OpenTimestamps works</a></p>
+
+        <h2>How to verify a signal or a file</h2>
+        <ol>
+          <li><strong>Choose a release and download its original ZIP</strong> along with the <code>*.zip.sigstore.json</code> file. Download the <code>*.zip.ots</code> file as well if it is available. <a href="https://github.com/Quantsoft1/public-signals-ledger/releases">View releases on GitHub</a></li>
+          <li><strong>Verify the ZIP signature</strong> with Cosign using the Sigstore file and the expected identity and issuer for that release.</li>
+          <li><strong>Check the file's SHA-256 hash.</strong> Open <code>evidence-manifest.json</code> inside the verified ZIP, find the path of the CSV or event file, and compare the recorded hash with the hash of your downloaded file. If they match, you have the same version that is included in the signed package.</li>
+          <li><strong>Look up the <code>signal_id</code></strong> in the event records to connect the CSV row to the opening and closing events recorded in the ledger.</li>
+          <li><strong>Verify the timestamp</strong> once it is confirmed, using the <code>.ots</code> file and the same original ZIP. <a href="https://opentimestamps.org/">OpenTimestamps verifier</a></li>
+        </ol>
+        <p>The ledger evidence lets you verify <strong>what was published, who signed it, and the date by which the package already existed once the timestamp is confirmed</strong>. You can use the original files from each release to audit the signal history.</p>
+      </article>
+      <p class="methodology-nav"><a class="back-link" href="./index.html?lang=en">← Back to signals</a></p>
+    </div>
+
+    <div id="methodology-es" lang="es" hidden>
+      <p class="methodology-nav"><a class="back-link" href="./index.html?lang=es">← Volver a las señales</a></p>
+      <article aria-labelledby="methodology-title">
+        <h1 id="methodology-title">EyeQuant Signal Ledger</h1>
+        <p>EyeQuant Signal Ledger es el registro público de las señales que EyeQuant publica. Puedes consultar cuándo se abrió una señal, qué modelos la seleccionaron, cómo evolucionó y cuál fue su retorno al cierre. Cada publicación incluye evidencia que puedes verificar por tu cuenta para comprobar que los archivos que descargaste coinciden con los que EyeQuant firmó.</p>
+
+        <h2>Qué señales se publican</h2>
+        <p>El historial incluye señales <strong>abiertas desde el 17 de noviembre de 2026</strong> y seleccionadas por al menos uno de los modelos <strong>Core, Select o Prime</strong>. Una misma señal puede haber sido seleccionada por varios modelos. En el CSV del ticker aparece una sola vez, con una columna por modelo.</p>
+        <ul>
+          <li><strong>Señales abiertas.</strong> Se incorporan una vez transcurridos cuatro días calendario desde su fecha de entrada. Su variación se calcula como <code>(último precio de cierre disponible − precio de entrada) ÷ precio de entrada</code> y se muestra como porcentaje. Si la entrada fue a 100 y el último cierre disponible fue a 105, la variación es <strong>+5 %</strong>.</li>
+          <li><strong>Señales cerradas.</strong> Se incorporan cuando están disponibles la fecha de salida, el precio de salida y el retorno final. Si falta algún dato, la señal se revisa en una ejecución posterior y se publica cuando el registro está completo.</li>
+        </ul>
+        <p>Cada señal tiene un identificador estable, <code>signal_id</code>, derivado del ticker y la fecha de entrada. Ese identificador permite seguir la misma señal a lo largo del historial. El manifiesto de cada publicación también indica la versión de la metodología de señales aplicada. La versión actual es <strong>1.0</strong>.</p>
+
+        <h2>Cómo se conserva el historial</h2>
+        <p>El ledger crece agregando eventos. Cuando se cierra una señal publicada como abierta, el sistema agrega un evento de cierre con el mismo <code>signal_id</code> y conserva el registro de apertura. Si la señal ya está cerrada cuando se publica por primera vez, ingresa directamente como un evento de cierre.</p>
+        <p>Los archivos de <code>ledger/</code> contienen el registro de eventos. Los CSV de <code>views/</code> son vistas acumuladas por ticker y muestran el último estado registrado de cada señal en la publicación seleccionada. Así puedes explorar los datos por activo y usar el <code>signal_id</code> para localizar los eventos correspondientes. <a href="https://github.com/Quantsoft1/public-signals-ledger/tree/releases/views">Explorar los CSV por ticker</a></p>
+        <p>La primera publicación establece el historial inicial. Las siguientes agregan los eventos nuevos, incluyen las vistas acumuladas y guardan el SHA-256 del manifiesto anterior. Ese enlace permite comprobar que las publicaciones forman una secuencia y que los eventos anteriores mantienen sus huellas originales.</p>
+
+        <h2>Cómo se protege cada publicación</h2>
+        <h3>Huellas SHA-256</h3>
+        <p>Los CSV y los registros de eventos se publican en formatos abiertos. La criptografía se usa para que puedas comprobar <strong>la integridad y el origen</strong> de los datos que lees.</p>
+        <p>SHA-256 genera una huella digital a partir del contenido exacto de un archivo. El manifiesto de evidencia guarda la ruta y la huella de cada archivo de datos incluido en el paquete. Si cambia un precio, se elimina una fila o se modifica un salto de línea, el SHA-256 calculado deja de coincidir con el registrado.</p>
+
+        <h3>Firma digital del paquete</h3>
+        <p>EyeQuant reúne los eventos, las vistas CSV y los manifiestos en un ZIP y firma ese archivo exacto con <strong>Cosign y Sigstore</strong>. La firma y el certificado se distribuyen en un archivo separado, <code>*.zip.sigstore.json</code>.</p>
+        <p>Al verificar la firma con la identidad y el emisor esperados, puedes comprobar quién firmó el paquete y que el ZIP descargado contiene los mismos bytes. Como el manifiesto está dentro de ese ZIP, su contenido también queda cubierto por la firma y sirve como referencia para verificar cada archivo por separado. <a href="https://docs.sigstore.dev/cosign/verifying/verify/">Cómo se verifica una firma con Sigstore</a></p>
+
+        <h3>Publicaciones inmutables en GitHub</h3>
+        <p>EyeQuant publica cada paquete firmado en GitHub. En los releases publicados bajo la política de inmutabilidad, <strong>GitHub bloquea la sustitución de archivos</strong> y fija el tag al commit de la publicación. Las señales nuevas y los cierres se incorporan en publicaciones posteriores, de modo que cada versión conserva su propio registro. <a href="https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases">Cómo funcionan los releases inmutables de GitHub</a></p>
+
+        <h3>Sello de tiempo con OpenTimestamps</h3>
+        <p>OpenTimestamps usa la huella del ZIP para generar una prueba en un archivo <code>*.zip.ots</code>. Una vez anclada en Bitcoin, esa prueba permite demostrar que el ZIP ya existía para la fecha acreditada por el sello. La publicación puede estar firmada y disponible mientras la confirmación sigue pendiente.</p>
+        <p>En una importación histórica, el sello acredita la existencia del <strong>paquete</strong> para esa fecha. Las fechas individuales de apertura y cierre provienen de los eventos incluidos en el ledger. <a href="https://opentimestamps.org/">Cómo funciona OpenTimestamps</a></p>
+
+        <h2>Cómo verificar una señal o un archivo</h2>
+        <ol>
+          <li><strong>Elige una publicación y descarga su ZIP original</strong> junto con el archivo <code>*.zip.sigstore.json</code>. Descarga también el <code>*.zip.ots</code> si está disponible. <a href="https://github.com/Quantsoft1/public-signals-ledger/releases">Ver publicaciones en GitHub</a></li>
+          <li><strong>Verifica la firma del ZIP</strong> con Cosign usando el archivo Sigstore y la identidad y el emisor esperados para esa publicación.</li>
+          <li><strong>Comprueba el SHA-256 del archivo.</strong> Abre <code>evidence-manifest.json</code> dentro del ZIP verificado, busca la ruta del CSV o del archivo de eventos y compara la huella registrada con la del archivo que descargaste. Si coinciden, tienes la misma versión incluida en el paquete firmado.</li>
+          <li><strong>Busca el <code>signal_id</code></strong> en los registros de eventos para relacionar la fila del CSV con la apertura y el cierre que consten en el historial.</li>
+          <li><strong>Verifica el sello de tiempo</strong>, cuando esté completo, usando el archivo <code>.ots</code> y el mismo ZIP original. <a href="https://opentimestamps.org/">Verificador de OpenTimestamps</a></li>
+        </ol>
+        <p>La evidencia del ledger permite comprobar <strong>qué se publicó, quién lo firmó y para qué fecha ya existía el paquete cuando el sello está confirmado</strong>. Así puedes auditar el historial de señales con los archivos originales de cada publicación.</p>
+      </article>
+      <p class="methodology-nav"><a class="back-link" href="./index.html?lang=es">← Volver a las señales</a></p>
+    </div>
+  </main>
+  <script>
+    if (new URLSearchParams(location.search).get("lang") === "es") {
+      document.documentElement.lang = "es";
+      document.title = "Metodología | EyeQuant Public Signals";
+      document.getElementById("methodology-en").hidden = true;
+      document.getElementById("methodology-es").hidden = false;
+    }
+  </script>
+</body>
+</html>

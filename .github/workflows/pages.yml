@@ -38,6 +38,8 @@ jobs:
         run: |
           site="$(mktemp -d "$RUNNER_TEMP/ledger-pages.XXXXXX")"
           install -m 0644 index.html "$site/index.html"
+          install -m 0644 methodology.html "$site/methodology.html"
+          install -D -m 0644 assets/theme.css "$site/assets/theme.css"
           for file in inter-latin.woff2 inter-OFL.txt space-grotesk-latin.woff2 spacegrotesk-OFL.txt; do
             install -D -m 0644 "assets/fonts/$file" "$site/assets/fonts/$file"
           done

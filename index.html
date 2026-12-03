@@ -5,55 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore, verify and download public EyeQuant closed-signal ledger data.">
   <title>EyeQuant Public Signals</title>
+  <link rel="stylesheet" href="./assets/theme.css">
   <style>
-  @font-face { font-family: Inter; src: url("./assets/fonts/inter-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-  @font-face { font-family: "Space Grotesk"; src: url("./assets/fonts/space-grotesk-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-  :root {
-    color-scheme: light;
-    --canvas: #13c296;
-    --ink: #071a34;
-    --accent: #3758f9;
-    --accent-ink: #fff;
-    --accent-hover: #2544da;
-    --paper: #264052;
-    --surface-line: #375669;
-    --panel-text: #f5f9ff;
-    --muted: #c6d7e5;
-    --field-bg: #1d3445;
-    --field-line: #7e97aa;
-    --row-alt: #2d485b;
-    --line: #476477;
-    --hover: #355469;
-    --focus: #abbcff;
-    --archive-text: #e4ebff;
-    --positive: #75edb9;
-    --negative: #ffadb6;
-    --menu-shadow: #02091466;
-    --heading: "Space Grotesk", Inter, system-ui, sans-serif;
-    font: 1rem/1.45 Inter, system-ui, sans-serif;
-    color: var(--ink);
-    background: var(--canvas);
-  }
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  body { margin: 0; }
   button, input, select { font: inherit; color: inherit; }
   button, summary, select { cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .top { border-bottom: 1px solid var(--surface-line); }
-  .top-inner, main { width: min(87rem, calc(100% - clamp(1.25rem, 5vw, 4.5rem))); margin-inline: auto; }
-  .top-inner { display: flex; justify-content: space-between; align-items: center; min-height: 3.5rem; }
-  .brand { display: flex; gap: .65rem; align-items: center; font: 700 1rem var(--heading); }
-  .mark { display: grid; place-items: center; width: 2rem; height: 2rem; color: var(--accent-ink); background: var(--accent); border-radius: .55rem; font-size: .83rem; }
   .language { background: var(--field-bg); border: 1px solid var(--field-line); border-radius: .65rem; padding: 0 .75rem; font-size: .84rem; font-weight: 600; }
   main { padding-block: clamp(1rem, 3vw, 2.1rem); container: ledger / inline-size; }
   h1, h2, p { margin: 0; }
-  h1 { font: 700 clamp(1.72rem, 1.18rem + 2.3vw, 3rem)/1.1 var(--heading); letter-spacing: -.045em; }
   h2 { font: 700 clamp(1.15rem, 1rem + .55vw, 1.55rem)/1.15 var(--heading); letter-spacing: -.025em; }
   .overview { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .4rem 1.5rem; }
   .metadata { display: flex; gap: .15rem 1rem; flex-wrap: wrap; font-size: .84rem; color: var(--ink); }
+  .methodology-note { flex-basis: 100%; font-size: .76rem; white-space: nowrap; }
+  .methodology-note a { color: inherit; font-weight: 700; text-underline-offset: .16em; }
+  .methodology-note-short { display: none; }
   #total { color: var(--ink); font-weight: 700; }
-  .top, .source, .workspace {
+  .source, .workspace {
     color-scheme: dark;
     color: var(--panel-text);
     background: var(--paper);
@@ -83,9 +49,18 @@
     position: absolute; z-index: 5; inset-block-start: calc(100% - .2rem); inset-inline: .85rem;
     padding: .75rem; background: var(--field-bg); border: 1px solid var(--field-line); border-radius: .55rem;
     box-shadow: 0 .55rem 1.5rem var(--menu-shadow);
+    overflow: auto; overscroll-behavior: contain;
   }
   .choice-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: .15rem .5rem; margin-top: .3rem; }
   .choice-list label { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding-inline: .35rem; font-size: .87rem; overflow-wrap: anywhere; cursor: pointer; }
+  #dataset-options { row-gap: 0; margin-top: .15rem; }
+  #dataset-options label { min-height: 2.1rem; line-height: 1.2; }
+  .all-files-option {
+    display: flex; align-items: center; gap: .5rem; min-height: 2.1rem;
+    padding-inline: .35rem; margin-top: .25rem; border-bottom: 1px solid var(--line);
+    font-size: .87rem; font-weight: 700; cursor: pointer;
+  }
+  .selector-hint { display: none; }
   input[type="checkbox"] { accent-color: var(--accent); inline-size: 1.05rem; block-size: 1.05rem; flex: none; }
   .release-menu { font-size: .86rem; overflow-wrap: anywhere; }
   .release-menu dl { margin-block: .35rem; }
@@ -101,6 +76,7 @@
   .primary:hover:not(:disabled) { background: var(--accent-hover); }
   .primary:disabled { opacity: .55; cursor: default; }
   .date-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .date-controls > * { min-inline-size: 0; }
   .table-wrap { max-block-size: 62vh; max-block-size: min(35rem, 62dvh); overflow: auto; }
   .table-wrap:focus-visible { outline-offset: -3px; }
   table { inline-size: 100%; border-collapse: separate; border-spacing: 0; white-space: nowrap; font-size: .88rem; font-variant-numeric: tabular-nums; }
@@ -136,18 +112,21 @@
     .bar { padding: .65rem .6rem; }
     .foot { padding-inline: .6rem; }
   }
+  @container ledger (width < 36rem) {
+    .methodology-note-full { display: none; }
+    .methodology-note-short { display: inline; }
+  }
   @container ledger (width < 30rem) {
-    .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
     .search { grid-column: 1 / -1; }
-    .table-title { display: block; }
-    .row-count { display: block; margin-top: .15rem; }
+    .table-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .5rem; }
     thead button, tbody :is(th, td) { padding-inline: .67rem; }
   }
   @container ledger (width < 24rem) {
     .metadata { font-size: .76rem; }
     .bar { gap: .5rem; }
-    .bar .primary { max-inline-size: 9rem; }
-    .date-controls { grid-template-columns: 1fr; }
+    .bar .primary { max-inline-size: none; white-space: nowrap; }
+    .date-controls { grid-template-columns: minmax(0, 1fr); }
   }
   .overview { grid-area: overview; }
   .source { grid-area: source; }
@@ -174,7 +153,6 @@
   .table-wrap { max-block-size: min(43rem, 72dvh); }
 
   .source .release-actions:has(#release-zip[hidden]) > details { grid-column: 1 / -1; }
-  .release-menu { max-height: 65vh; overflow: auto; }
   .release-menu h3 { margin: .8rem 0 .3rem; font-size: .9rem; }
   .release-menu a, .text-button { color: var(--archive-text); }
   .release-menu ul { margin: .35rem 0; padding-inline-start: 1.2rem; }
@@ -191,7 +169,6 @@
   .file-meta { margin-top: .5rem; }
   .column-actions { display: flex; gap: .6rem; margin-bottom: .3rem; }
   .text-button { border: 0; padding: .25rem; background: transparent; text-decoration: underline; }
-  .choice-list.scroll-list { max-height: 15rem; overflow: auto; }
   .menu .ticker-picker { grid-column: 1 / -1; }
   .ticker-picker label { padding-inline: .35rem; }
   .data-notice { color: var(--muted); font-size: .82rem; }
@@ -201,12 +178,15 @@
   .sort-icon { font-weight: 400; }
   @media (max-width: 52rem) {
     main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "overview" "source" "workspace"; }
-    .source { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem .55rem; padding: .55rem; }
+    main { row-gap: .4rem; padding-block: .65rem; }
+    .source { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .55rem; padding: .35rem .45rem; }
+    .selector-hint { display: block; grid-column: 1 / -1; font-size: .74rem; line-height: 1.2; }
     .source .release-actions { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
   }
   @media (max-width: 30rem) {
     .source .field { margin-block-end: .12rem; font-size: .72rem; }
     .source .release-actions .control { padding-inline: .35rem; font-size: .74rem; text-align: center; }
+    .bar { padding-block: .35rem; }
     .overview { align-items: center; gap: .25rem .5rem; }
     h1 { font-size: clamp(1.45rem, 1.2rem + 2.8vw, 1.8rem); }
   }
@@ -223,8 +203,15 @@
   <div class="overview">
     <h1 data-i18n="title">EyeQuant Public Signals</h1>
     <p class="metadata"><span id="total"></span><span id="coverage"></span></p>
+    <p class="methodology-note">
+      <span class="methodology-note-full" data-i18n="signalEvidence">All these ideas are encrypted and digitally signed to detect changes.</span>
+      <span class="methodology-note-short" data-i18n="signalEvidenceShort">Encrypted, digitally signed ideas</span>
+      <span aria-hidden="true"> · </span>
+      <a id="methodology-link" href="./methodology.html" data-i18n="methodology">Methodology</a>
+    </p>
   </div>
   <section class="source" aria-label="Publication">
+    <p class="data-notice selector-hint" data-i18n="filePickerHint">Choose one or more CSV files to view their data.</p>
     <div>
       <label class="field" for="release" data-i18n="publishedRelease">Published release</label>
       <select class="control" id="release" disabled></select>
@@ -232,10 +219,14 @@
     <div>
       <span class="field" id="csv-label" data-i18n="fileLabel">CSV files</span>
       <details id="csv-picker">
-        <summary class="control" aria-labelledby="csv-label csv-count"><span id="csv-count" data-i18n="selectFiles">Select CSV files</span></summary>
+        <summary class="control" id="csv-summary" aria-labelledby="csv-label csv-count"><span id="csv-count" data-i18n="selectFiles">Select CSV files</span></summary>
         <div class="menu">
           <input class="control" id="dataset-search" type="search" disabled>
-          <div id="dataset-options" class="choice-list scroll-list"></div>
+          <label class="all-files-option">
+            <input id="select-all-files" type="checkbox" disabled>
+            <span data-i18n="selectAllFiles">All CSV files</span>
+          </label>
+          <div id="dataset-options" class="choice-list"></div>
         </div>
       </details>
     </div>
@@ -277,7 +268,7 @@
               <button class="text-button" id="select-all" type="button" disabled data-i18n="selectAll">Select all</button>
               <button class="text-button" id="select-none" type="button" disabled data-i18n="clear">Clear</button>
             </div>
-            <div id="columns" class="choice-list scroll-list"></div>
+            <div id="columns" class="choice-list"></div>
           </div>
         </details>
         <details class="filters-disclosure">
@@ -288,7 +279,7 @@
             <details id="ticker-filter" class="ticker-picker" hidden>
               <summary class="control" id="ticker-label">Filter tickers</summary>
               <input class="control" type="search" id="ticker-search">
-              <div class="choice-list scroll-list" id="ticker-options"></div>
+              <div class="choice-list" id="ticker-options"></div>
             </details>
           </div>
         </details>
@@ -311,6 +302,10 @@
 <script>
       const translations = {
         en: {
+          selectAllFiles: "All CSV files",
+          signalEvidence: "All these ideas are encrypted and digitally signed to detect changes.",
+          signalEvidenceShort: "Encrypted, digitally signed ideas",
+          methodology: "Methodology",
           publishedRelease:"Published release", customCsvNote:"CSV generated in your browser",
           rowsLabel:"Rows",
           row:"row",
@@ -320,10 +315,14 @@
           selectedFiles:"selected",
           releaseTotal:"signals in release",
           topLabel:"PUBLIC DATA", publication:"Publication", publicationRelease:"Publication Release", eyebrow:"Ledger transparency", title:"EyeQuant Public Signals", intro:"Closed, published and verifiable data.",
-          changeLanguage:"Change language", filters:"Filters", statRows:"closed signals", statCoverage:"date coverage", statPublished:"latest publication", statEvidence:"evidence files", closedSignals:"Closed signals", exploreTab:"Explore data", verifyTab:"Verify publication", viewRelease:"View source on GitHub ↗", stepFile:"Choose a file", releaseLabel:"Ledger version", fileLabel:"CSV files", searchFiles:"Search CSVs by name", selectFiles:"Choose CSV files", filesSelected:"CSV files selected", noFilesFound:"No CSV files match that name.", noFilesSelected:"Choose one or more CSV files to view their data.", multipleFiles:"Multiple", multipleVerification:"Select one CSV to verify its SHA-256.", stepColumns:"Columns", selectAll:"Select all", clear:"Clear", columnsWait:"Columns will appear when a file loads.", preview:"Data preview", previewWait:"Choose a file to explore its data.", search:"Search ticker or value", filterTickers:"Filter tickers", findTicker:"Find a ticker", dateFrom:"Entry date from", dateTo:"Entry date to", tableWait:"The selected file data will appear here.", previous:"Previous", next:"Next", customDownload:"↓ Download selection", downloadReleaseFiles:"↓ Download release files",
+          changeLanguage:"Change language", filters:"Filters", statRows:"closed signals", statCoverage:"date coverage", statPublished:"latest publication", statEvidence:"evidence files", closedSignals:"Closed signals", exploreTab:"Explore data", verifyTab:"Verify publication", viewRelease:"View source on GitHub ↗", stepFile:"Choose a file", releaseLabel:"Ledger version", fileLabel:"CSV files", filePickerHint:"Choose one or more CSV files to view their data.", searchFiles:"Search CSVs by name", selectFiles:"Choose CSV files", filesSelected:"CSV files selected", noFilesFound:"No CSV files match that name.", noFilesSelected:"Choose one or more CSV files to view their data.", multipleFiles:"Multiple", multipleVerification:"Select one CSV to verify its SHA-256.", stepColumns:"Columns", selectAll:"Select all", clear:"Clear", columnsWait:"Columns will appear when a file loads.", preview:"Data preview", previewWait:"Choose a file to explore its data.", search:"Search ticker or value", filterTickers:"Filter tickers", findTicker:"Find a ticker", dateFrom:"Entry date from", dateTo:"Entry date to", tableWait:"The selected file data will appear here.", previous:"Previous", next:"Next", customDownload:"↓ Download selection", downloadReleaseFiles:"↓ Download release files",
           privacy:"Your custom CSV is prepared in your browser. The original file remains unchanged; custom downloads do not carry the original file hash.", verifyTitle:"Publication evidence", verifyIntro:"Compare the downloaded original CSV against the hash published with this release. A matching hash confirms the file bytes match that published hash; it does not establish a signature or verify how the release was published.", evidenceFiles:"Release evidence files", copySha:"Copy", copyShaFull:"Copy the full CSV SHA-256", copied:"Copied", copyFailed:"Copy failed", loading:"Loading…", noCatalog:"No CSV files are published yet.", catalogError:"Could not load the release catalog. Try again later.", rows:"rows", columnsAvailable:"columns available", showing:"Showing", of:"of", noMatches:"No rows match these filters.", noColumns:"Choose one or more columns to view the table.", page:"Page", tickerSelected:"tickers selected", noTickers:"No tickers found.", fileReady:"is ready to explore.", filesReady:"CSV files are ready to explore.", loadError:"Could not load this CSV. Check your connection or download the release ZIP.", loadingFile:"Loading CSV…", noHash:"No published hash is available for this CSV. The release ZIP is still available, but its integrity cannot be confirmed here.", hashMatch:"The original CSV SHA-256 matches the published {source} hash.", hashMismatch:"The downloaded CSV does not match the published {source} hash. The download remains available.", checkingHash:"Checking the original CSV against its published hash…", unavailableCrypto:"This browser cannot calculate SHA-256 here. The release ZIP is still available.", publishedBy:"Published", sourceGithub:"GitHub asset digest", sourceManifest:"release manifest", sourceChecksum:"checksum file", noEvidence:"No hash or evidence files were attached to this release. The release ZIP can still be downloaded.", datesUnavailable:"Date range unavailable", downloadStatus:"Custom CSV downloaded.", latest:"Latest"
         },
         es: {
+          selectAllFiles: "Todos los CSV",
+          signalEvidence: "Todas estas ideas se cifran y se firman digitalmente para detectar cambios.",
+          signalEvidenceShort: "Ideas cifradas y con firma digital",
+          methodology: "Metodología",
           publishedRelease:"Versión publicada", customCsvNote:"CSV generado en tu navegador",
           rowsLabel:"Filas",
           row:"fila",
@@ -333,12 +332,13 @@
           selectedFiles:"seleccionados",
           releaseTotal:"señales en la versión",
           topLabel:"DATOS PÚBLICOS", publication:"Publicación", publicationRelease:"Versión publicada", eyebrow:"Transparencia del ledger", title:"EyeQuant Public Signals", intro:"Datos cerrados, publicados y verificables.",
-          changeLanguage:"Cambiar idioma", filters:"Filtros", statRows:"señales cerradas", statCoverage:"periodo cubierto", statPublished:"última publicación", statEvidence:"archivos de evidencia", closedSignals:"Señales cerradas", exploreTab:"Explorar datos", verifyTab:"Verificar publicación", viewRelease:"Ver fuente en GitHub ↗", stepFile:"Elige un archivo", releaseLabel:"Versión del ledger", fileLabel:"Archivos CSV", searchFiles:"Buscar CSV por nombre", selectFiles:"Elige archivos CSV", filesSelected:"archivos CSV seleccionados", noFilesFound:"Ningún CSV coincide con esa búsqueda.", noFilesSelected:"Elige uno o más CSV para ver sus datos.", multipleFiles:"Varios", multipleVerification:"Selecciona un CSV para verificar su SHA-256.", stepColumns:"Columnas", selectAll:"Seleccionar todas", clear:"Limpiar", columnsWait:"Las columnas aparecerán al cargar un archivo.", preview:"Vista previa", previewWait:"Elige un archivo para explorar sus datos.", search:"Buscar ticker o valor", filterTickers:"Filtrar tickers", findTicker:"Buscar ticker", dateFrom:"Fecha de entrada desde", dateTo:"Fecha de entrada hasta", tableWait:"Los datos del archivo seleccionado aparecerán aquí.", previous:"Anterior", next:"Siguiente", customDownload:"↓ Descargar selección", downloadReleaseFiles:"↓ Descargar archivos de la versión publicada",
+          changeLanguage:"Cambiar idioma", filters:"Filtros", statRows:"señales cerradas", statCoverage:"periodo cubierto", statPublished:"última publicación", statEvidence:"archivos de evidencia", closedSignals:"Señales cerradas", exploreTab:"Explorar datos", verifyTab:"Verificar publicación", viewRelease:"Ver fuente en GitHub ↗", stepFile:"Elige un archivo", releaseLabel:"Versión del ledger", fileLabel:"Archivos CSV", filePickerHint:"Elige uno o más archivos CSV para ver sus señales.", searchFiles:"Buscar CSV por nombre", selectFiles:"Elige archivos CSV", filesSelected:"archivos CSV seleccionados", noFilesFound:"Ningún CSV coincide con esa búsqueda.", noFilesSelected:"Elige uno o más CSV para ver sus datos.", multipleFiles:"Varios", multipleVerification:"Selecciona un CSV para verificar su SHA-256.", stepColumns:"Columnas", selectAll:"Seleccionar todas", clear:"Limpiar", columnsWait:"Las columnas aparecerán al cargar un archivo.", preview:"Vista previa", previewWait:"Elige un archivo para explorar sus datos.", search:"Buscar ticker o valor", filterTickers:"Filtrar tickers", findTicker:"Buscar ticker", dateFrom:"Fecha de entrada desde", dateTo:"Fecha de entrada hasta", tableWait:"Los datos del archivo seleccionado aparecerán aquí.", previous:"Anterior", next:"Siguiente", customDownload:"↓ Descargar selección", downloadReleaseFiles:"↓ Descargar archivos de la versión publicada",
           privacy:"El CSV personalizado se prepara en tu navegador. El archivo original no se modifica; las descargas personalizadas no conservan el hash del archivo original.", verifyTitle:"Evidencia de publicación", verifyIntro:"Compara el CSV original descargado con el hash publicado en esta versión. Una coincidencia confirma que los bytes del archivo corresponden a ese hash; no demuestra una firma ni verifica cómo se publicó la versión.", evidenceFiles:"Archivos de evidencia de la versión", copySha:"Copiar", copyShaFull:"Copiar el SHA-256 completo del CSV", copied:"Copiado", copyFailed:"No se pudo copiar", loading:"Cargando…", noCatalog:"Todavía no hay archivos CSV publicados.", catalogError:"No se pudo cargar el catálogo de publicaciones. Inténtalo más tarde.", rows:"filas", columnsAvailable:"columnas disponibles", showing:"Mostrando", of:"de", noMatches:"No hay filas que coincidan con estos filtros.", noColumns:"Elige una o más columnas para ver la tabla.", page:"Página", tickerSelected:"tickers seleccionados", noTickers:"No se encontraron tickers.", fileReady:"está listo para explorar.", filesReady:"Los archivos CSV están listos para explorar.", loadError:"No se pudo cargar este CSV. Comprueba la conexión o descarga el ZIP de la versión publicada.", loadingFile:"Cargando CSV…", noHash:"No hay un hash publicado para este CSV. El ZIP de la versión publicada sigue disponible, pero aquí no es posible confirmar su integridad.", hashMatch:"El SHA-256 del CSV original coincide con el hash publicado en {source}.", hashMismatch:"El CSV descargado no coincide con el hash publicado en {source}. Puedes descargarlo igualmente.", checkingHash:"Comparando el CSV original con su hash publicado…", unavailableCrypto:"Este navegador no puede calcular SHA-256 aquí. El ZIP de la versión publicada sigue disponible.", publishedBy:"Publicado", sourceGithub:"digest de GitHub", sourceManifest:"manifiesto del release", sourceChecksum:"archivo de checksums", noEvidence:"Esta publicación no incluye hashes ni archivos de evidencia. El ZIP de la versión publicada sigue disponible.", datesUnavailable:"Rango de fechas no disponible", downloadStatus:"CSV personalizado descargado.", latest:"Último"
         }
       };
       const $ = selector => document.querySelector(selector);
       const releaseSelect = $("#release"), filePicker = $("#csv-picker"), columnPicker = $("#column-picker"), filtersDisclosure = $(".filters-disclosure"), releaseDownloadPicker = $("#release-downloads"), releaseDownloadOptions = $("#release-download-options"), filePickerSummary = $("#csv-count"), fileSearch = $("#dataset-search"), fileOptions = $("#dataset-options"), fileMeta = $("#file-meta");
+      const filePickerTrigger = $("#csv-summary"), selectAllFiles = $("#select-all-files");
       const columnsBox = $("#columns"), selectAll = $("#select-all"), selectNone = $("#select-none"), selectedCount = $("#selected-count");
       const search = $("#search"), rowCount = $("#row-count"), tableWrap = $("#table-wrap");
       const downloadSelection = $("#download-selection"), status = $("#status"), tickerFilter = $("#ticker-filter"), copyHashButton = $("#copy-hash");
@@ -410,6 +410,7 @@
       function applyLanguage() {
         document.documentElement.lang = language;
         document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+        $("#methodology-link").href = language === "es" ? "./methodology.html?lang=es" : "./methodology.html";
         $("#language").textContent = language === "en" ? "ES" : "EN"; $("#language").setAttribute("aria-label", t("changeLanguage"));
         $("#language").lang = language === "en" ? "es" : "en";
         $("#previous").setAttribute("aria-label", t("previous"));
@@ -459,12 +460,16 @@
       function renderFiles() {
         const files = release?.files || [], query = fileSearch.value.trim().toLocaleLowerCase(locale());
         fileOptions.replaceChildren(); fileSearch.disabled = !files.length;
-        filePickerSummary.setAttribute("aria-disabled", String(!files.length));
+        filePickerTrigger.setAttribute("aria-disabled", String(!files.length));
         files.forEach((item, index) => {
           if (!item.name.toLocaleLowerCase(locale()).includes(query)) return;
           const label = document.createElement("label"), checkbox = document.createElement("input"), text = document.createElement("span");
           label.className = "csv-option"; checkbox.type = "checkbox"; checkbox.checked = selectedFileIndexes.has(index); checkbox.setAttribute("aria-label", item.name);
-          checkbox.addEventListener("change", () => { checkbox.checked ? selectedFileIndexes.add(index) : selectedFileIndexes.delete(index); pendingRestoreState = null; updateFilePickerSummary(); savePreferences(); loadSelectedFiles(); });
+          checkbox.addEventListener("change", () => {
+            if (checkbox.checked) selectedFileIndexes.add(index);
+            else selectedFileIndexes.delete(index);
+            applyFileSelection();
+          });
           text.textContent = item.name; label.append(checkbox, text); fileOptions.append(label);
         });
         if (!fileOptions.childElementCount) { const empty = document.createElement("span"); empty.className = "evidence-empty"; empty.textContent = t("noFilesFound"); fileOptions.append(empty); }
@@ -472,7 +477,91 @@
       }
       function updateFilePickerSummary() {
         const count = selectedFileIndexes.size;
+        const total = release?.files?.length || 0;
+        selectAllFiles.disabled = total === 0;
+        selectAllFiles.checked = total > 0 && count === total;
+        selectAllFiles.indeterminate = count > 0 && count < total;
         filePickerSummary.textContent = count ? `${count.toLocaleString(locale())} ${t("selectedFiles")}` : t("selectFiles");
+      }
+      function applyFileSelection() {
+        pendingRestoreState = null;
+        updateFilePickerSummary();
+        loadSelectedFiles();
+        savePreferences();
+      }
+      function positionDropdown(trigger, menu) {
+        const container = menu.offsetParent;
+        if (!container) return;
+
+        const margin = 8;
+        const gap = 4;
+        const viewport = window.visualViewport;
+        const viewportLeft = (viewport?.offsetLeft ?? 0) + margin;
+        const viewportTop = (viewport?.offsetTop ?? 0) + margin;
+        const viewportRight = viewportLeft + (viewport?.width ?? document.documentElement.clientWidth) - 2 * margin;
+        const viewportBottom = viewportTop + (viewport?.height ?? document.documentElement.clientHeight) - 2 * margin;
+        const bounds = container.getBoundingClientRect();
+        const containerLeft = bounds.left + container.clientLeft;
+        const containerTop = bounds.top + container.clientTop;
+
+        const width = Math.max(0, Math.min(container.clientWidth - 2 * margin, viewportRight - viewportLeft));
+        const left = Math.min(Math.max(containerLeft + margin, viewportLeft), viewportRight - width);
+        menu.style.width = `${width}px`;
+        menu.style.left = `${left - containerLeft}px`;
+        menu.style.right = "auto";
+
+        const anchor = trigger.getBoundingClientRect();
+        const below = Math.min(Math.max(anchor.bottom + gap, viewportTop), viewportBottom);
+        const above = Math.min(Math.max(anchor.top - gap, viewportTop), viewportBottom);
+        const spaceBelow = viewportBottom - below;
+        const spaceAbove = above - viewportTop;
+        const naturalHeight = menu.scrollHeight + menu.offsetHeight - menu.clientHeight;
+        const opensAbove = naturalHeight > spaceBelow && spaceAbove > spaceBelow;
+        const availableHeight = opensAbove ? spaceAbove : spaceBelow;
+        menu.style.maxHeight = `${availableHeight}px`;
+        const top = opensAbove ? above - menu.getBoundingClientRect().height : below;
+        menu.style.top = `${top - containerTop}px`;
+      }
+      function setupDropdowns() {
+        const dropdowns = [filePicker, columnPicker, filtersDisclosure, releaseDownloadPicker];
+        const panels = dropdowns.map(disclosure => ({
+          disclosure,
+          trigger: disclosure.querySelector("summary"),
+          menu: disclosure.querySelector(".menu"),
+        }));
+        let frame = 0;
+        function updatePositions() {
+          if (frame) return;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            for (const { disclosure, trigger, menu } of panels) {
+              if (disclosure.open) positionDropdown(trigger, menu);
+            }
+          });
+        }
+
+        const observer = new ResizeObserver(updatePositions);
+        for (const { disclosure, menu } of panels) {
+          disclosure.addEventListener("toggle", updatePositions);
+          observer.observe(menu);
+        }
+        window.addEventListener("resize", updatePositions);
+        window.addEventListener("scroll", updatePositions, { passive: true });
+        window.visualViewport?.addEventListener("resize", updatePositions);
+        window.visualViewport?.addEventListener("scroll", updatePositions);
+        document.addEventListener("click", event => {
+          for (const disclosure of [...dropdowns, tickerFilter]) {
+            if (!disclosure.contains(event.target)) disclosure.open = false;
+          }
+        });
+        document.addEventListener("keydown", event => {
+          if (event.key !== "Escape" || event.defaultPrevented) return;
+          const disclosure = event.target.closest("details[open]");
+          if (![...dropdowns, tickerFilter].includes(disclosure)) return;
+          event.preventDefault();
+          disclosure.open = false;
+          disclosure.querySelector("summary").focus();
+        });
       }
       function orderedColumns() {
         const columns = headers.map((name, index) => ({ name, index, key: name.trim().toLowerCase() }));
@@ -505,7 +594,7 @@
         $("#scroll-hint").hidden = true;
         if (!hasRows) {
           let message = catalogMessage || fileMessage;
-          if (!message) message = !selectedFiles.length ? "noFilesSelected" : !columns.length ? "noColumns" : "noMatches";
+          if (!message) message = !selectedFiles.length ? "tableWait" : !columns.length ? "noColumns" : "noMatches";
           setMessage(tableWrap, t(message));
           return;
         }
@@ -705,7 +794,6 @@
           }
           catalogMessage = "";
           const saved = readPreferences();
-          if (saved?.language === "es" || saved?.language === "en") language = saved.language;
           applyLanguage();
           release = releases.find(item => item.tag === saved?.releaseTag) || releases[0];
           releaseSelect.value = String(releases.indexOf(release));
@@ -727,18 +815,29 @@
       }
       releaseSelect.addEventListener("change", () => { release = releases[Number(releaseSelect.value)]; selectedFileIndexes = new Set(); pendingRestoreState = null; fileSearch.value = ""; renderFiles(); renderReleaseDownloads(); loadSelectedFiles(); savePreferences(); });
       fileSearch.addEventListener("input", renderFiles);
-      filePickerSummary.addEventListener("click", event => {
+      filePickerTrigger.addEventListener("click", event => {
         if (fileSearch.disabled) event.preventDefault();
       });
-      document.addEventListener("click", event => { if (!filePicker.contains(event.target)) filePicker.open = false; if (!columnPicker.contains(event.target)) columnPicker.open = false; if (!filtersDisclosure.contains(event.target)) filtersDisclosure.open = false; if (!tickerFilter.contains(event.target)) tickerFilter.open = false; if (!releaseDownloadPicker.contains(event.target)) releaseDownloadPicker.open = false; });
+      selectAllFiles.addEventListener("change", () => {
+        const files = release?.files || [];
+        selectedFileIndexes = new Set(selectAllFiles.checked ? files.keys() : []);
+        renderFiles();
+        applyFileSelection();
+      });
       search.addEventListener("input", () => { page = 0; renderTable(); savePreferences(); }); $("#ticker-search").addEventListener("input", renderTickers);
       $("#date-from").addEventListener("change", () => { page = 0; renderTable(); savePreferences(); }); $("#date-to").addEventListener("change", () => { page = 0; renderTable(); savePreferences(); });
       selectAll.addEventListener("click", () => { selected = new Set(headers.map((_, index) => index)); renderColumns(); renderTable(); savePreferences(); }); selectNone.addEventListener("click", () => { selected.clear(); renderColumns(); renderTable(); savePreferences(); });
       $("#previous").addEventListener("click", () => { page--; renderTable(); savePreferences(); }); $("#next").addEventListener("click", () => { page++; renderTable(); savePreferences(); }); downloadSelection.addEventListener("click", downloadCustom);
       copyHashButton.addEventListener("click", async () => { const csvHash = selectedFiles.length === 1 ? dataset?.hashes?.[0]?.hash : null, hash = csvHash || release?.archive?.sha256; if (!hash) return; try { await navigator.clipboard.writeText(hash); copyHashButton.textContent = t("copied"); } catch { copyHashButton.textContent = t("copyFailed"); } setTimeout(() => { copyHashButton.textContent = t("copySha"); }, 1800); });
       $("#language").addEventListener("click", () => { language = language === "en" ? "es" : "en"; applyLanguage(); savePreferences(); });
+      setupDropdowns();
       new ResizeObserver(updateScrollHint).observe(tableWrap);
-      applyLanguage(); loadCatalog();
+      const requestedLanguage = new URLSearchParams(location.search).get("lang");
+      const savedLanguage = readPreferences()?.language;
+      const initialLanguage = savedLanguage === "es" || savedLanguage === "en" ? savedLanguage : requestedLanguage;
+      if (initialLanguage === "es" || initialLanguage === "en") language = initialLanguage;
+      applyLanguage();
+      loadCatalog();
     </script>
 </body>
 </html>
