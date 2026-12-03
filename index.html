@@ -342,7 +342,8 @@
       const columnsBox = $("#columns"), selectAll = $("#select-all"), selectNone = $("#select-none"), selectedCount = $("#selected-count");
       const search = $("#search"), rowCount = $("#row-count"), tableWrap = $("#table-wrap");
       const downloadSelection = $("#download-selection"), status = $("#status"), tickerFilter = $("#ticker-filter"), copyHashButton = $("#copy-hash");
-      let language = "en", releases = [], release = null, dataset = null, selectedFiles = [], selectedFileIndexes = new Set(), headers = [], rows = [], selected = new Set(), tickers = new Set(), page = 0, sort = null, requestId = 0, loadController = null;
+      const preferenceStorageKey = "eyequant-public-signals-preferences-v1";
+      let language = "en", releases = [], release = null, dataset = null, selectedFiles = [], selectedFileIndexes = new Set(), headers = [], rows = [], selected = new Set(), tickers = new Set(), page = 0, sort = null, requestId = 0, loadController = null, pendingRestoreState = null;
       let catalogMessage = "loading", fileMessage = "";
       const pageSize = 5;
       const signalColumns = new Map([
@@ -352,11 +353,36 @@
         ["entry_price", ["Entry price", "Precio de entrada"]],
         ["exit_price", ["Exit price", "Precio de cierre"]],
         ["variation", ["Variation", "Variación"]],
-        ["signal_id", ["Signal ID", "ID de señal"]]
+        ["signal_id", ["Signal ID", "ID de señal"]],
+        ["all_pre", ["Core", "Core"]],
+        ["t10", ["Select", "Select"]],
+        ["m05", ["Prime", "Prime"]]
       ]);
       const numericColumns = new Set(["entry_price", "exit_price", "variation"]);
       const t = key => translations[language][key] || key;
       const locale = () => language === "es" ? "es-CL" : "en-US";
+      function readPreferences() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(preferenceStorageKey) || "null");
+          return saved && typeof saved === "object" ? saved : null;
+        } catch { return null; }
+      }
+      function savePreferences() {
+        try {
+          localStorage.setItem(preferenceStorageKey, JSON.stringify({
+            language,
+            releaseTag: release?.tag || null,
+            files: [...selectedFileIndexes].map(index => release?.files?.[index]?.name).filter(Boolean),
+            columns: headers.filter((_, index) => selected.has(index)),
+            search: search.value,
+            dateFrom: $("#date-from").value,
+            dateTo: $("#date-to").value,
+            tickers: [...tickers],
+            sort: sort ? { column: headers[sort.index], direction: sort.direction } : null,
+            page,
+          }));
+        } catch {}
+      }
       function setMessage(container, message) {
         const notice = document.createElement("p");
         notice.className = "empty";
@@ -434,7 +460,7 @@
           if (!item.name.toLocaleLowerCase(locale()).includes(query)) return;
           const label = document.createElement("label"), checkbox = document.createElement("input"), text = document.createElement("span");
           label.className = "csv-option"; checkbox.type = "checkbox"; checkbox.checked = selectedFileIndexes.has(index); checkbox.setAttribute("aria-label", item.name);
-          checkbox.addEventListener("change", () => { checkbox.checked ? selectedFileIndexes.add(index) : selectedFileIndexes.delete(index); updateFilePickerSummary(); loadSelectedFiles(); });
+          checkbox.addEventListener("change", () => { checkbox.checked ? selectedFileIndexes.add(index) : selectedFileIndexes.delete(index); pendingRestoreState = null; updateFilePickerSummary(); savePreferences(); loadSelectedFiles(); });
           text.textContent = item.name; label.append(checkbox, text); fileOptions.append(label);
         });
         if (!fileOptions.childElementCount) { const empty = document.createElement("span"); empty.className = "evidence-empty"; empty.textContent = t("noFilesFound"); fileOptions.append(empty); }
@@ -504,6 +530,7 @@
             sort = { index: column.index, direction: sort?.index === column.index && sort.direction === "asc" ? "desc" : "asc" };
             page = 0;
             renderTable();
+            savePreferences();
             if (restoreFocus) tableWrap.querySelectorAll("thead button")[th.cellIndex]?.focus({ preventScroll: true });
           });
           th.append(button);
@@ -544,13 +571,13 @@
       function renderColumns() {
         columnsBox.replaceChildren();
         if (!headers.length) { const empty = document.createElement("span"); empty.className = "empty-columns"; empty.textContent = t("columnsWait"); columnsBox.append(empty); selectAll.disabled = selectNone.disabled = true; return; }
-        orderedColumns().forEach(column => { const label = document.createElement("label"), checkbox = document.createElement("input"), text = document.createElement("span"); checkbox.type = "checkbox"; checkbox.checked = selected.has(column.index); checkbox.addEventListener("change", () => { checkbox.checked ? selected.add(column.index) : selected.delete(column.index); renderTable(); }); text.textContent = columnLabel(column); label.append(checkbox, text); columnsBox.append(label); }); selectAll.disabled = selectNone.disabled = false;
+        orderedColumns().forEach(column => { const label = document.createElement("label"), checkbox = document.createElement("input"), text = document.createElement("span"); checkbox.type = "checkbox"; checkbox.checked = selected.has(column.index); checkbox.addEventListener("change", () => { checkbox.checked ? selected.add(column.index) : selected.delete(column.index); renderTable(); savePreferences(); }); text.textContent = columnLabel(column); label.append(checkbox, text); columnsBox.append(label); }); selectAll.disabled = selectNone.disabled = false;
       }
       function renderTickers() {
         const ti = tickerIndex(), options = $("#ticker-options"); options.replaceChildren(); tickerFilter.hidden = ti < 0;
         if (ti < 0) { tickers.clear(); return; }
         const values = [...new Set(rows.map(row => row[ti]).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), query = $("#ticker-search").value.trim().toLocaleLowerCase(locale());
-        values.filter(value => value.toLocaleLowerCase(locale()).includes(query)).forEach(value => { const label = document.createElement("label"), checkbox = document.createElement("input"), text = document.createElement("span"); label.className = "ticker-option"; checkbox.type = "checkbox"; checkbox.checked = tickers.has(value); checkbox.addEventListener("change", () => { checkbox.checked ? tickers.add(value) : tickers.delete(value); page = 0; updateTickerLabel(); renderTable(); }); text.textContent = value; label.append(checkbox, text); options.append(label); });
+        values.filter(value => value.toLocaleLowerCase(locale()).includes(query)).forEach(value => { const label = document.createElement("label"), checkbox = document.createElement("input"), text = document.createElement("span"); label.className = "ticker-option"; checkbox.type = "checkbox"; checkbox.checked = tickers.has(value); checkbox.addEventListener("change", () => { checkbox.checked ? tickers.add(value) : tickers.delete(value); page = 0; updateTickerLabel(); renderTable(); savePreferences(); }); text.textContent = value; label.append(checkbox, text); options.append(label); });
         if (!options.childElementCount) { const empty = document.createElement("span"); empty.className = "evidence-empty"; empty.textContent = t("noTickers"); options.append(empty); }
         updateTickerLabel();
       }
@@ -628,12 +655,28 @@
           headers = [...new Set(loaded.flatMap(file => file.headers))];
           rows = loaded.flatMap(file => file.rows.map(row => headers.map(name => { const index = file.headers.indexOf(name); return index < 0 ? "" : row[index] ?? ""; })));
           fileMessage = "";
-          selected = new Set(orderedColumns().filter(column => column.key !== "signal_id").map(column => column.index));
-          if (!selected.size) selected = new Set(headers.map((_, index) => index));
+          const restore = pendingRestoreState;
+          if (restore && Array.isArray(restore.columns)) {
+            selected = new Set(headers.flatMap((name, index) => restore.columns.includes(name) ? [index] : []));
+          } else {
+            selected = new Set(orderedColumns().filter(column => column.key !== "signal_id").map(column => column.index));
+            if (!selected.size) selected = new Set(headers.map((_, index) => index));
+          }
           const exitIndex = headers.findIndex(name => name.toLowerCase() === "exit_date");
-          if (exitIndex >= 0) sort = { index: exitIndex, direction: "desc" };
+          if (restore) {
+            search.value = typeof restore.search === "string" ? restore.search : "";
+            $("#date-from").value = typeof restore.dateFrom === "string" ? restore.dateFrom : "";
+            $("#date-to").value = typeof restore.dateTo === "string" ? restore.dateTo : "";
+            const availableTickers = new Set(rows.map(row => row[tickerIndex()]).filter(Boolean));
+            tickers = new Set((Array.isArray(restore.tickers) ? restore.tickers : []).filter(value => availableTickers.has(value)));
+            const sortIndex = headers.findIndex(name => name === restore.sort?.column);
+            sort = sortIndex >= 0 && ["asc", "desc"].includes(restore.sort?.direction) ? { index: sortIndex, direction: restore.sort.direction } : exitIndex >= 0 ? { index: exitIndex, direction: "desc" } : null;
+            page = Number.isInteger(restore.page) && restore.page >= 0 ? restore.page : 0;
+          } else if (exitIndex >= 0) sort = { index: exitIndex, direction: "desc" };
+          pendingRestoreState = null;
           search.disabled = false; const di = entryDateIndex(); $("#date-from").disabled = $("#date-to").disabled = di < 0;
           renderColumns(); renderTickers(); renderTable(); renderEvidence();
+          savePreferences();
           if (selectedFiles.length === 1) { status.textContent = `${dataset.name} ${t("fileReady")}`; verifyOriginal(id, loaded[0].buffer); }
           else status.textContent = `${selectedFiles.length} ${t("filesReady")}`;
         } catch (error) {
@@ -651,7 +694,17 @@
             return;
           }
           catalogMessage = "";
-          release = releases[0]; selectedFileIndexes = new Set(); renderReleases(); releaseSelect.value = "0"; renderFiles(); renderReleaseDownloads(); await loadSelectedFiles();
+          const saved = readPreferences();
+          if (saved?.language === "es" || saved?.language === "en") language = saved.language;
+          applyLanguage();
+          release = releases.find(item => item.tag === saved?.releaseTag) || releases[0];
+          releaseSelect.value = String(releases.indexOf(release));
+          const restoredRelease = release.tag === saved?.releaseTag;
+          const selectedNames = restoredRelease && Array.isArray(saved.files) ? new Set(saved.files) : new Set();
+          selectedFileIndexes = new Set(release.files.flatMap((file, index) => selectedNames.has(file.name) ? [index] : []));
+          pendingRestoreState = selectedFileIndexes.size ? saved : null;
+          renderReleases(); renderFiles(); renderReleaseDownloads(); await loadSelectedFiles();
+          if (!selectedFileIndexes.size) savePreferences();
         } catch {
           catalogMessage = "catalogError";
           applyLanguage();
@@ -662,18 +715,18 @@
         const csv = [columns.map(column => csvField(column.name)).join(","), ...filtered.map(({ row }) => columns.map(column => csvField(row[column.index])).join(","))].join("\r\n");
         const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" })), link = document.createElement("a"); link.href = url; link.download = selectedFiles.length === 1 ? `${selectedFiles[0].name.replace(/\.csv$/i, "")}-custom.csv` : `${selectedFiles.length}-files-custom.csv`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); status.textContent = t("downloadStatus");
       }
-      releaseSelect.addEventListener("change", () => { release = releases[Number(releaseSelect.value)]; selectedFileIndexes = new Set(); fileSearch.value = ""; renderFiles(); renderReleaseDownloads(); loadSelectedFiles(); });
+      releaseSelect.addEventListener("change", () => { release = releases[Number(releaseSelect.value)]; selectedFileIndexes = new Set(); pendingRestoreState = null; fileSearch.value = ""; renderFiles(); renderReleaseDownloads(); loadSelectedFiles(); savePreferences(); });
       fileSearch.addEventListener("input", renderFiles);
       filePickerSummary.addEventListener("click", event => {
         if (fileSearch.disabled) event.preventDefault();
       });
       document.addEventListener("click", event => { if (!filePicker.contains(event.target)) filePicker.open = false; if (!columnPicker.contains(event.target)) columnPicker.open = false; if (!filtersDisclosure.contains(event.target)) filtersDisclosure.open = false; if (!tickerFilter.contains(event.target)) tickerFilter.open = false; if (!releaseDownloadPicker.contains(event.target)) releaseDownloadPicker.open = false; });
-      search.addEventListener("input", () => { page = 0; renderTable(); }); $("#ticker-search").addEventListener("input", renderTickers);
-      $("#date-from").addEventListener("change", () => { page = 0; renderTable(); }); $("#date-to").addEventListener("change", () => { page = 0; renderTable(); });
-      selectAll.addEventListener("click", () => { selected = new Set(headers.map((_, index) => index)); renderColumns(); renderTable(); }); selectNone.addEventListener("click", () => { selected.clear(); renderColumns(); renderTable(); });
-      $("#previous").addEventListener("click", () => { page--; renderTable(); }); $("#next").addEventListener("click", () => { page++; renderTable(); }); downloadSelection.addEventListener("click", downloadCustom);
+      search.addEventListener("input", () => { page = 0; renderTable(); savePreferences(); }); $("#ticker-search").addEventListener("input", renderTickers);
+      $("#date-from").addEventListener("change", () => { page = 0; renderTable(); savePreferences(); }); $("#date-to").addEventListener("change", () => { page = 0; renderTable(); savePreferences(); });
+      selectAll.addEventListener("click", () => { selected = new Set(headers.map((_, index) => index)); renderColumns(); renderTable(); savePreferences(); }); selectNone.addEventListener("click", () => { selected.clear(); renderColumns(); renderTable(); savePreferences(); });
+      $("#previous").addEventListener("click", () => { page--; renderTable(); savePreferences(); }); $("#next").addEventListener("click", () => { page++; renderTable(); savePreferences(); }); downloadSelection.addEventListener("click", downloadCustom);
       copyHashButton.addEventListener("click", async () => { const hash = dataset?.hashes?.[0]?.hash; if (!hash) return; try { await navigator.clipboard.writeText(hash); copyHashButton.textContent = t("copied"); } catch { copyHashButton.textContent = t("copyFailed"); } setTimeout(() => { copyHashButton.textContent = t("copySha"); }, 1800); });
-      $("#language").addEventListener("click", () => { language = language === "en" ? "es" : "en"; applyLanguage(); });
+      $("#language").addEventListener("click", () => { language = language === "en" ? "es" : "en"; applyLanguage(); savePreferences(); });
       new ResizeObserver(updateScrollHint).observe(tableWrap);
       applyLanguage(); loadCatalog();
     </script>
