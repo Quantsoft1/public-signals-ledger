@@ -1,0 +1,2 @@
+signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,core,select,prime
+eqs1_f4740d5ac27aed5f6bcb421d8f0e36ef55a42599e025c4ceff951c8abb85c298,EXPD,2026-11-23,,194.83,,0.06451778,open,true,true,false

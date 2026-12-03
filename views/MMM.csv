@@ -1,0 +1,2 @@
+signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,core,select,prime
+eqs1_0ceed1948e806090d4a1d28cf112fcb33199c42f3edb9f2958556a88c308d492,MMM,2026-11-27,,190.5,,0.00745407,open,true,true,false
