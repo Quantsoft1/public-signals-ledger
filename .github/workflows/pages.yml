@@ -52,6 +52,7 @@ jobs:
           script: |
             const fs = require('fs');
             const path = require('path');
+            const crypto = require('crypto');
             const output = path.join(process.env.PAGES_DIR, 'public-data');
             fs.mkdirSync(output, { recursive: true });
             const releases = await github.paginate(github.rest.repos.listReleases, {
@@ -110,9 +111,11 @@ jobs:
               let archive = null;
               if (archiveAsset) {
                 const filename = `${release.id}-${archiveAsset.id}.zip`;
-                fs.writeFileSync(path.join(output, filename), await download(archiveAsset));
+                const content = await download(archiveAsset);
+                fs.writeFileSync(path.join(output, filename), content);
                 const signatureNames = new Set([`${archiveAsset.name}.ots`, `${archiveAsset.name}.sigstore.json`].map(name => name.toLowerCase()));
-                archive = { name: archiveAsset.name, path: `public-data/${filename}`, signatures: evidence.filter(item => signatureNames.has(item.name.toLowerCase())) };
+                const sha256 = crypto.createHash('sha256').update(content).digest('hex');
+                archive = { name: archiveAsset.name, path: `public-data/${filename}`, sha256, signatures: evidence.filter(item => signatureNames.has(item.name.toLowerCase())) };
               }
               const manifestAsset = evidenceAssets.find(asset => asset.name.toLowerCase() === 'manifest.json');
               let publicationManifest = null;
@@ -225,9 +228,11 @@ jobs:
               const archiveAsset = matchedRelease?.assets.find(asset => asset.name.toLowerCase().endsWith('.zip'));
               if (archiveAsset) {
                 const filename = `${prefix}${archiveAsset.id}.zip`;
-                fs.writeFileSync(path.join(output, filename), await download(archiveAsset));
+                const content = await download(archiveAsset);
+                fs.writeFileSync(path.join(output, filename), content);
                 const signatureNames = new Set([`${archiveAsset.name}.ots`, `${archiveAsset.name}.sigstore.json`].map(name => name.toLowerCase()));
-                archive = { name: archiveAsset.name, path: `public-data/${filename}`, signatures: evidence.filter(item => signatureNames.has(path.basename(item.name).toLowerCase())) };
+                const sha256 = crypto.createHash('sha256').update(content).digest('hex');
+                archive = { name: archiveAsset.name, path: `public-data/${filename}`, sha256, signatures: evidence.filter(item => signatureNames.has(path.basename(item.name).toLowerCase())) };
               }
               const generatedAt = viewsManifest.generated_at_utc || matchedRelease?.published_at || new Date(0).toISOString();
               const label = matchedRelease?.name || version.tag || `Releases branch · ${String(generatedAt).slice(0, 10)}`;

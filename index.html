@@ -249,7 +249,7 @@
           <h3 data-i18n="verifyTitle">Publication evidence</h3>
           <p id="file-meta" class="file-meta"></p>
           <div class="hash-chip">
-            <strong>SHA-256</strong><code id="hash-preview">—</code>
+            <strong id="hash-label">SHA-256</strong><code id="hash-preview">—</code>
             <button id="copy-hash" class="control" type="button" disabled>Copy</button>
           </div>
           <p class="verification" id="verification" role="status"></p>
@@ -361,6 +361,10 @@
       const numericColumns = new Set(["entry_price", "exit_price", "variation"]);
       const t = key => translations[language][key] || key;
       const locale = () => language === "es" ? "es-CL" : "en-US";
+      const hashLabels = {
+        en: { csv: "CSV SHA-256", archive: "Release ZIP SHA-256", copyCsv: "Copy the full CSV SHA-256", copyArchive: "Copy the full release ZIP SHA-256" },
+        es: { csv: "SHA-256 del CSV", archive: "SHA-256 del ZIP de la versión", copyCsv: "Copiar el SHA-256 completo del CSV", copyArchive: "Copiar el SHA-256 completo del ZIP de la versión" },
+      };
       function readPreferences() {
         try {
           const saved = JSON.parse(localStorage.getItem(preferenceStorageKey) || "null");
@@ -610,9 +614,12 @@
           }
         }
         $("#coverage").textContent = from && to ? `${date(from)} – ${date(to)}` : "";
-        const hash = dataset?.hashes?.[0]?.hash, hasHash = Boolean(hash);
-        $("#hash-preview").textContent = hasHash ? `${hash.slice(0, 4)}…${hash.slice(-4)}` : "—"; copyHashButton.disabled = !hasHash; copyHashButton.textContent = t("copySha"); copyHashButton.setAttribute("aria-label", t("copyShaFull"));
-        if (selectedFiles.length > 1) $("#hash-preview").textContent = t("multipleFiles");
+        const csvHash = selectedFiles.length === 1 ? dataset?.hashes?.[0]?.hash : null;
+        const archiveHash = release?.archive?.sha256;
+        const hash = csvHash || archiveHash, hasHash = Boolean(hash), labels = hashLabels[language];
+        $("#hash-label").textContent = csvHash ? labels.csv : archiveHash ? labels.archive : "SHA-256";
+        $("#hash-preview").textContent = hasHash ? `${hash.slice(0, 4)}…${hash.slice(-4)}` : "—";
+        copyHashButton.disabled = !hasHash; copyHashButton.textContent = t("copySha"); copyHashButton.setAttribute("aria-label", csvHash ? labels.copyCsv : labels.copyArchive);
       }
       function renderEvidence() {
         const verification = $("#verification"), details = $("#hash-details"), list = $("#evidence-list"); details.replaceChildren(); list.replaceChildren();
@@ -725,7 +732,7 @@
       $("#date-from").addEventListener("change", () => { page = 0; renderTable(); savePreferences(); }); $("#date-to").addEventListener("change", () => { page = 0; renderTable(); savePreferences(); });
       selectAll.addEventListener("click", () => { selected = new Set(headers.map((_, index) => index)); renderColumns(); renderTable(); savePreferences(); }); selectNone.addEventListener("click", () => { selected.clear(); renderColumns(); renderTable(); savePreferences(); });
       $("#previous").addEventListener("click", () => { page--; renderTable(); savePreferences(); }); $("#next").addEventListener("click", () => { page++; renderTable(); savePreferences(); }); downloadSelection.addEventListener("click", downloadCustom);
-      copyHashButton.addEventListener("click", async () => { const hash = dataset?.hashes?.[0]?.hash; if (!hash) return; try { await navigator.clipboard.writeText(hash); copyHashButton.textContent = t("copied"); } catch { copyHashButton.textContent = t("copyFailed"); } setTimeout(() => { copyHashButton.textContent = t("copySha"); }, 1800); });
+      copyHashButton.addEventListener("click", async () => { const csvHash = selectedFiles.length === 1 ? dataset?.hashes?.[0]?.hash : null, hash = csvHash || release?.archive?.sha256; if (!hash) return; try { await navigator.clipboard.writeText(hash); copyHashButton.textContent = t("copied"); } catch { copyHashButton.textContent = t("copyFailed"); } setTimeout(() => { copyHashButton.textContent = t("copySha"); }, 1800); });
       $("#language").addEventListener("click", () => { language = language === "en" ? "es" : "en"; applyLanguage(); savePreferences(); });
       new ResizeObserver(updateScrollHint).observe(tableWrap);
       applyLanguage(); loadCatalog();
