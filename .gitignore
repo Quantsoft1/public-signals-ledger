@@ -1,0 +1,7 @@
+.superpowers
+docs
+/public-data/
+.env
+.env.*
+*.pem
+*.key

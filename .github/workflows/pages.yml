@@ -23,16 +23,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/configure-pages@v5
+      - name: Stage public site files
+        id: stage
+        shell: bash
+        run: |
+          site="$(mktemp -d "$RUNNER_TEMP/ledger-pages.XXXXXX")"
+          install -m 0644 index.html "$site/index.html"
+          for file in inter-latin.woff2 inter-OFL.txt space-grotesk-latin.woff2 spacegrotesk-OFL.txt; do
+            install -D -m 0644 "assets/fonts/$file" "$site/assets/fonts/$file"
+          done
+          printf 'directory=%s\n' "$site" >> "$GITHUB_OUTPUT"
       # shortcut: recopies every published CSV and evidence file per deploy; add incremental caching if release volume grows.
       - uses: actions/github-script@v7
         env:
           GH_TOKEN: ${{ github.token }}
+          PAGES_DIR: ${{ steps.stage.outputs.directory }}
         with:
           script: |
             const fs = require('fs');
             const path = require('path');
-            const output = path.join(process.env.GITHUB_WORKSPACE, 'public-data');
+            const output = path.join(process.env.PAGES_DIR, 'public-data');
             fs.mkdirSync(output, { recursive: true });
             const releases = await github.paginate(github.rest.repos.listReleases, {
               owner: context.repo.owner,
@@ -86,6 +99,14 @@ jobs:
                 evidence.push({ name: asset.name, path: `public-data/${filename}` });
                 asset.content = content;
               }
+              const archiveAsset = release.assets.find(asset => asset.name.toLowerCase().endsWith('.zip'));
+              let archive = null;
+              if (archiveAsset) {
+                const filename = `${release.id}-${archiveAsset.id}.zip`;
+                fs.writeFileSync(path.join(output, filename), await download(archiveAsset));
+                const signatureNames = new Set([`${archiveAsset.name}.ots`, `${archiveAsset.name}.sigstore.json`].map(name => name.toLowerCase()));
+                archive = { name: archiveAsset.name, path: `public-data/${filename}`, signatures: evidence.filter(item => signatureNames.has(item.name.toLowerCase())) };
+              }
               const manifestAsset = evidenceAssets.find(asset => asset.name.toLowerCase() === 'manifest.json');
               let publicationManifest = null;
               try {
@@ -117,6 +138,7 @@ jobs:
                 name: release.name || release.tag_name,
                 publishedAt: release.published_at,
                 url: release.html_url,
+                archive,
                 files,
                 evidence,
               });
@@ -124,6 +146,6 @@ jobs:
             fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(catalog, null, 2));
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: ${{ steps.stage.outputs.directory }}
       - id: deployment
         uses: actions/deploy-pages@v4

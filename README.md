@@ -1,13 +1,9 @@
-# public-signals-ledger
+# EyeQuant Public Signals
 
-## Public download page
+Explore and download EyeQuant's published closed-signal data. The viewer lets you browse releases, search and select one or more CSV files, filter and page through the rows, choose which columns to show, and download a custom CSV.
 
-The static site catalogs CSV files from published GitHub Releases, with the newest release selected by default. Visitors can switch to older releases and files, inspect the original rows, select any columns, search all fields, filter tickers and the inclusive `entry_date` range, sort columns, and page through 25 rows at a time. Custom CSV downloads include all filtered rows across pages and the selected columns. The original CSV remains available unchanged. The interface is bilingual, with English as the default.
+## Release downloads and evidence
 
-The publication evidence view lists attached allowlisted manifest, checksum, signature, and timestamp files. When a published hash is available, the page calculates SHA-256 for the original CSV and reports whether it matches that source. A matching hash confirms byte equality only; it does not establish a signature or verify the release process. Custom CSV files are derived and are not represented as retaining the original hash. Missing evidence is shown as unavailable, and the original download remains enabled.
+Use **Download ZIP** to get the release archive when available. **Files & verification** lists the manifests, checksums, signatures, and timestamp proofs published with that release, and provides **Download release files** when those files are available.
 
-To publish the site, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The workflow deploys the root page on pushes to `page-implementation` or a manual dispatch targeting that branch. Runs targeting other branches are skipped; `main` does not deploy the site.
-
-To make the data available to everyone, set the Pages visibility to **Public**. Only attach approved closed-signal data to published releases; the workflow copies their CSVs and allowlisted evidence files into the Pages artifact. Do not publish open signals. Review release attachments before publishing because Pages serves the copied files publicly.
-
-After publishing a new release, run the workflow again to refresh the release catalog and its CSV/evidence copies. No database migration or external service is needed. The glossary and methodology content remain pending.
+When an original CSV has a published SHA-256 hash, the viewer can compare the file's bytes with that hash. A match confirms the bytes agree with the published value; it does not by itself verify a signature or timestamp. Verify signatures and timestamp proofs separately with their corresponding tools. A custom CSV export contains only the selected data and does not retain the original file's hash or signatures.
