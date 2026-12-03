@@ -345,7 +345,7 @@
       const preferenceStorageKey = "eyequant-public-signals-preferences-v1";
       let language = "en", releases = [], release = null, dataset = null, selectedFiles = [], selectedFileIndexes = new Set(), headers = [], rows = [], selected = new Set(), tickers = new Set(), page = 0, sort = null, requestId = 0, loadController = null, pendingRestoreState = null;
       let catalogMessage = "loading", fileMessage = "";
-      const pageSize = 5;
+      const pageSize = 10;
       const signalColumns = new Map([
         ["ticker", ["Ticker", "Ticker"]],
         ["entry_date", ["Entry date", "Fecha de entrada"]],
