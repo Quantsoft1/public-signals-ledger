@@ -235,6 +235,10 @@
       <details id="release-downloads" class="release-dropdown" hidden>
         <summary class="control" data-i18n="filesVerification">Files &amp; verification</summary>
         <div class="menu release-menu">
+          <label class="all-files-option" id="model-selections-option" hidden>
+            <input id="show-model-selections" type="checkbox" aria-controls="table-wrap">
+            <span data-i18n="viewModelSelections">View model-selections.csv</span>
+          </label>
           <div id="release-download-options"></div>
           <p><a id="release-source" target="_blank" rel="noopener" data-i18n="viewRelease" hidden>View original GitHub release ↗</a></p>
           <h3 data-i18n="verifyTitle">Publication evidence</h3>
@@ -303,6 +307,8 @@
       const translations = {
         en: {
           selectAllFiles: "All CSV files",
+          modelSelections: "Model selections",
+          viewModelSelections: "View model-selections.csv",
           signalEvidence: "All these ideas are encrypted and digitally signed to detect changes.",
           signalEvidenceShort: "Encrypted, digitally signed ideas",
           methodology: "Methodology",
@@ -320,6 +326,8 @@
         },
         es: {
           selectAllFiles: "Todos los CSV",
+          modelSelections: "Selección de modelos",
+          viewModelSelections: "Ver model-selections.csv",
           signalEvidence: "Todas estas ideas se cifran y se firman digitalmente para detectar cambios.",
           signalEvidenceShort: "Ideas cifradas y con firma digital",
           methodology: "Metodología",
@@ -339,12 +347,17 @@
       const $ = selector => document.querySelector(selector);
       const releaseSelect = $("#release"), filePicker = $("#csv-picker"), columnPicker = $("#column-picker"), filtersDisclosure = $(".filters-disclosure"), releaseDownloadPicker = $("#release-downloads"), releaseDownloadOptions = $("#release-download-options"), filePickerSummary = $("#csv-count"), fileSearch = $("#dataset-search"), fileOptions = $("#dataset-options"), fileMeta = $("#file-meta");
       const filePickerTrigger = $("#csv-summary"), selectAllFiles = $("#select-all-files");
+      const modelSelectionsOption = $("#model-selections-option"), modelSelectionsCheckbox = $("#show-model-selections");
       const columnsBox = $("#columns"), selectAll = $("#select-all"), selectNone = $("#select-none"), selectedCount = $("#selected-count");
       const search = $("#search"), rowCount = $("#row-count"), tableWrap = $("#table-wrap");
       const downloadSelection = $("#download-selection"), status = $("#status"), tickerFilter = $("#ticker-filter"), copyHashButton = $("#copy-hash");
       const preferenceStorageKey = "eyequant-public-signals-preferences-v1";
       let language = "en", releases = [], release = null, dataset = null, selectedFiles = [], selectedFileIndexes = new Set(), headers = [], rows = [], selected = new Set(), tickers = new Set(), page = 0, sort = null, requestId = 0, loadController = null, pendingRestoreState = null;
       let catalogMessage = "loading", fileMessage = "";
+      let showModelSelections = false;
+      const isModelSelections = file => file.name.toLowerCase() === "model-selections.csv";
+      const modelSelectionsFile = () => release?.files?.find(isModelSelections);
+      const signalFiles = () => (release?.files || []).filter(file => !isModelSelections(file));
       const pageSize = 10;
       const signalColumns = new Map([
         ["ticker", ["Ticker", "Ticker"]],
@@ -373,10 +386,12 @@
       }
       function savePreferences() {
         try {
+          const files = signalFiles();
           localStorage.setItem(preferenceStorageKey, JSON.stringify({
             language,
             releaseTag: release?.tag || null,
-            files: [...selectedFileIndexes].map(index => release?.files?.[index]?.name).filter(Boolean),
+            files: [...selectedFileIndexes].map(index => files[index]?.name).filter(Boolean),
+            showModelSelections,
             columns: headers.filter((_, index) => selected.has(index)),
             search: search.value,
             dateFrom: $("#date-from").value,
@@ -435,6 +450,8 @@
       }
       function renderReleaseDownloads() {
         const archive = release?.archive, zip = $("#release-zip");
+        modelSelectionsOption.hidden = !modelSelectionsFile();
+        modelSelectionsCheckbox.checked = showModelSelections;
         zip.hidden = !archive?.path;
         if (archive?.path) {
           zip.href = archive.path;
@@ -458,9 +475,11 @@
         releaseDownloadOptions.append(list);
       }
       function renderFiles() {
-        const files = release?.files || [], query = fileSearch.value.trim().toLocaleLowerCase(locale());
-        fileOptions.replaceChildren(); fileSearch.disabled = !files.length;
-        filePickerTrigger.setAttribute("aria-disabled", String(!files.length));
+        const files = signalFiles(), query = fileSearch.value.trim().toLocaleLowerCase(locale());
+        fileOptions.replaceChildren();
+        fileSearch.disabled = !files.length || showModelSelections;
+        filePickerTrigger.setAttribute("aria-disabled", String(fileSearch.disabled));
+        if (fileSearch.disabled) filePicker.open = false;
         files.forEach((item, index) => {
           if (!item.name.toLocaleLowerCase(locale()).includes(query)) return;
           const label = document.createElement("label"), checkbox = document.createElement("input"), text = document.createElement("span");
@@ -477,11 +496,12 @@
       }
       function updateFilePickerSummary() {
         const count = selectedFileIndexes.size;
-        const total = release?.files?.length || 0;
-        selectAllFiles.disabled = total === 0;
+        const total = signalFiles().length;
+        selectAllFiles.disabled = total === 0 || showModelSelections;
         selectAllFiles.checked = total > 0 && count === total;
         selectAllFiles.indeterminate = count > 0 && count < total;
-        filePickerSummary.textContent = count ? `${count.toLocaleString(locale())} ${t("selectedFiles")}` : t("selectFiles");
+        if (showModelSelections) filePickerSummary.textContent = t("modelSelections");
+        else filePickerSummary.textContent = count ? `${count.toLocaleString(locale())} ${t("selectedFiles")}` : t("selectFiles");
       }
       function applyFileSelection() {
         pendingRestoreState = null;
@@ -580,6 +600,7 @@
         return result;
       }
       function renderTable() {
+        $("#table-title").textContent = t(showModelSelections ? "modelSelections" : "closedSignals");
         const columns = currentColumns(), filtered = filteredRows();
         const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
         page = Math.min(page, pages - 1);
@@ -676,7 +697,7 @@
       }
       function updateTickerLabel() { $("#ticker-label").textContent = !tickers.size ? t("filterTickers") : `${tickers.size} ${t("tickerSelected")}`; }
       function renderSummary() {
-        const files = release?.files || [];
+        const files = signalFiles();
         const total = Number.isFinite(release?.closedSignalCount) && release.closedSignalCount >= 0
           ? release.closedSignalCount
           : files.length && files.every(item => Number.isFinite(item.rowCount) && item.rowCount >= 0)
@@ -694,7 +715,7 @@
         if (ranges.length && ranges.every(range => range.every(validDate))) {
           from = ranges.map(([start]) => start).sort()[0];
           to = ranges.map(([, end]) => end).sort().at(-1);
-        } else {
+        } else if (!showModelSelections) {
           const di = entryDateIndex();
           if (di >= 0) {
             const dates = rows.map(row => row[di]).filter(validDate).sort();
@@ -736,7 +757,12 @@
       }
       async function loadSelectedFiles() {
         loadController?.abort(); loadController = new AbortController();
-        const id = ++requestId; selectedFiles = [...selectedFileIndexes].sort((a, b) => a - b).map(index => release?.files?.[index]).filter(Boolean); dataset = selectedFiles.length === 1 ? selectedFiles[0] : null;
+        const id = ++requestId;
+        const files = signalFiles();
+        selectedFiles = showModelSelections
+          ? [modelSelectionsFile()].filter(Boolean)
+          : [...selectedFileIndexes].sort((a, b) => a - b).map(index => files[index]).filter(Boolean);
+        dataset = selectedFiles.length === 1 ? selectedFiles[0] : null;
         fileMessage = selectedFiles.length ? "loadingFile" : "";
         status.textContent = t(fileMessage || "noFilesSelected");
         headers = []; rows = []; selected.clear(); tickers.clear(); sort = null; page = 0; search.value = ""; search.disabled = true; $("#date-from").value = ""; $("#date-to").value = ""; $("#date-from").disabled = $("#date-to").disabled = true;
@@ -758,7 +784,7 @@
           if (restore && Array.isArray(restore.columns)) {
             selected = new Set(headers.flatMap((name, index) => restore.columns.includes(name) ? [index] : []));
           } else {
-            selected = new Set(orderedColumns().filter(column => column.key !== "signal_id").map(column => column.index));
+            selected = new Set(orderedColumns().filter(column => showModelSelections || column.key !== "signal_id").map(column => column.index));
             if (!selected.size) selected = new Set(headers.map((_, index) => index));
           }
           const exitIndex = headers.findIndex(name => name.toLowerCase() === "exit_date");
@@ -799,10 +825,13 @@
           releaseSelect.value = String(releases.indexOf(release));
           const restoredRelease = release.tag === saved?.releaseTag;
           const selectedNames = restoredRelease && Array.isArray(saved.files) ? new Set(saved.files) : new Set();
-          selectedFileIndexes = new Set(release.files.flatMap((file, index) => selectedNames.has(file.name) ? [index] : []));
-          pendingRestoreState = selectedFileIndexes.size ? saved : null;
+          const modelFile = modelSelectionsFile();
+          const legacyModelOnly = selectedNames.size === 1 && selectedNames.has(modelFile?.name);
+          showModelSelections = Boolean(restoredRelease && modelFile && (saved?.showModelSelections ?? legacyModelOnly));
+          selectedFileIndexes = new Set(signalFiles().flatMap((file, index) => selectedNames.has(file.name) ? [index] : []));
+          pendingRestoreState = showModelSelections || selectedFileIndexes.size ? saved : null;
           renderReleases(); renderFiles(); renderReleaseDownloads(); await loadSelectedFiles();
-          if (!selectedFileIndexes.size) savePreferences();
+          if (!showModelSelections && !selectedFileIndexes.size) savePreferences();
         } catch {
           catalogMessage = "catalogError";
           applyLanguage();
@@ -813,14 +842,28 @@
         const csv = [columns.map(column => csvField(column.name)).join(","), ...filtered.map(({ row }) => columns.map(column => csvField(row[column.index])).join(","))].join("\r\n");
         const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" })), link = document.createElement("a"); link.href = url; link.download = selectedFiles.length === 1 ? `${selectedFiles[0].name.replace(/\.csv$/i, "")}-custom.csv` : `${selectedFiles.length}-files-custom.csv`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); status.textContent = t("downloadStatus");
       }
-      releaseSelect.addEventListener("change", () => { release = releases[Number(releaseSelect.value)]; selectedFileIndexes = new Set(); pendingRestoreState = null; fileSearch.value = ""; renderFiles(); renderReleaseDownloads(); loadSelectedFiles(); savePreferences(); });
+      releaseSelect.addEventListener("change", () => {
+        release = releases[Number(releaseSelect.value)];
+        selectedFileIndexes.clear();
+        showModelSelections = false;
+        fileSearch.value = "";
+        renderFiles();
+        renderReleaseDownloads();
+        applyFileSelection();
+      });
       fileSearch.addEventListener("input", renderFiles);
       filePickerTrigger.addEventListener("click", event => {
         if (fileSearch.disabled) event.preventDefault();
       });
       selectAllFiles.addEventListener("change", () => {
-        const files = release?.files || [];
-        selectedFileIndexes = new Set(selectAllFiles.checked ? files.keys() : []);
+        selectedFileIndexes = new Set(selectAllFiles.checked ? signalFiles().keys() : []);
+        renderFiles();
+        applyFileSelection();
+      });
+      modelSelectionsCheckbox.addEventListener("change", () => {
+        showModelSelections = modelSelectionsCheckbox.checked && Boolean(modelSelectionsFile());
+        releaseDownloadPicker.open = false;
+        releaseDownloadPicker.querySelector("summary").focus({ preventScroll: true });
         renderFiles();
         applyFileSelection();
       });
