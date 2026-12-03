@@ -613,6 +613,9 @@
             to = dates.at(-1);
           }
         }
+        const isLatestRelease = release && release.tag === releases[0]?.tag;
+        const releaseDate = String(release?.publishedAt || "").slice(0, 10);
+        if (isLatestRelease && validDate(releaseDate)) to = releaseDate;
         $("#coverage").textContent = from && to ? `${date(from)} – ${date(to)}` : "";
         const csvHash = selectedFiles.length === 1 ? dataset?.hashes?.[0]?.hash : null;
         const archiveHash = release?.archive?.sha256;
