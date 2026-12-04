@@ -1,5 +1,5 @@
 {
-  "schema_version": "3.0",
+  "schema_version": "4.0",
   "view_type": "derived-by-ticker",
   "view_fields": [
     "signal_id",
@@ -10,6 +10,8 @@
     "exit_price",
     "variation",
     "status",
+    "current_price",
+    "as_of_date",
     "core",
     "select",
     "prime"
@@ -19,13 +21,14 @@
     "select",
     "prime"
   ],
-  "generated_at_utc": "2026-12-03T16:29:43.081012+00:00",
+  "generated_at_utc": "2026-12-04T16:54:47.171465+00:00",
+  "as_of_date": "2026-12-03",
   "source_event_count": 6,
   "open_signal_count": 2,
   "closed_signal_count": 4,
   "source_event_files": [
     {
-      "file": "ledger/ledger/2026/12/03/events.jsonl",
+      "file": "ledger/2026/12/03/events.jsonl",
       "sha256": "f376fb489b2f9bac44930544de2b70a78687e3ea30ca76ded08cf65e080d8760"
     }
   ],
@@ -34,22 +37,22 @@
     "CDW": {
       "file": "CDW.csv",
       "row_count": 3,
-      "sha256": "d9783978c7a19bd5097edb1500f366ae23f21d5009ae10434af8b0990fce8410"
+      "sha256": "e2134af849b89466d1ac570cc678b004c2d25bd1cfb1212a48f8cc5932f7a674"
     },
     "EXPD": {
       "file": "EXPD.csv",
       "row_count": 1,
-      "sha256": "0b424740f6899943959fad2ef2f1e79ff4105a88343eb86d60e9bdfee00d280b"
+      "sha256": "0a07158aceba4a2cd88e4e6410f7d3c46774b784cf7bbb55f7a2055953f92157"
     },
     "MMM": {
       "file": "MMM.csv",
       "row_count": 1,
-      "sha256": "99829be7c29a23ac0623f8e1b1debea59bdd788afd3c2c3853a6a24cc5b9c407"
+      "sha256": "0f60d5a9de20374209a9492e7ac881e9a91b760fe8c53d6d7b679b691bd3079d"
     },
     "SO": {
       "file": "SO.csv",
       "row_count": 1,
-      "sha256": "2fc55ffa6e1af0585c77c4ac4c3edda1a52134acc83966a964b3377ee0d686e4"
+      "sha256": "8753f8bf521c7cb18dce1d997d8b3ccf5a00478c45e7e6423c98e0589550d910"
     }
   },
   "model_selection_count": 13,
