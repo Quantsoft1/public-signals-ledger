@@ -21,8 +21,8 @@
     "select",
     "prime"
   ],
-  "generated_at_utc": "2026-12-04T16:54:47.171465+00:00",
-  "as_of_date": "2026-12-03",
+  "generated_at_utc": "2026-12-07T12:57:00.498143+00:00",
+  "as_of_date": "2026-12-04",
   "source_event_count": 6,
   "open_signal_count": 2,
   "closed_signal_count": 4,
@@ -42,12 +42,12 @@
     "EXPD": {
       "file": "EXPD.csv",
       "row_count": 1,
-      "sha256": "0a07158aceba4a2cd88e4e6410f7d3c46774b784cf7bbb55f7a2055953f92157"
+      "sha256": "9e10c62eefb81e11f2f80923d4d93fe3ee673b0515075ab831271d81f191a0f8"
     },
     "MMM": {
       "file": "MMM.csv",
       "row_count": 1,
-      "sha256": "0f60d5a9de20374209a9492e7ac881e9a91b760fe8c53d6d7b679b691bd3079d"
+      "sha256": "4394d3dd1f6854ccc332665370ebaf6000d7d82a0f44cd76d247d8da7a0cbca3"
     },
     "SO": {
       "file": "SO.csv",
