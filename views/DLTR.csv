@@ -1,0 +1,2 @@
+signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime
+eqs1_5910d21ec8a67bc7636398cc6226eeaaf2b56aedee592814ec5afa545a622775,DLTR,2026-12-02,,145.13,,0.03472749,open,150.17,2026-12-07,true,true,true
