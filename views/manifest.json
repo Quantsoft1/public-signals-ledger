@@ -21,11 +21,11 @@
     "select",
     "prime"
   ],
-  "generated_at_utc": "2026-12-08T20:50:43.176129+00:00",
-  "as_of_date": "2026-12-07",
-  "source_event_count": 13,
+  "generated_at_utc": "2026-12-09T11:59:05.356725+00:00",
+  "as_of_date": "2026-12-08",
+  "source_event_count": 15,
   "open_signal_count": 8,
-  "closed_signal_count": 5,
+  "closed_signal_count": 6,
   "source_event_files": [
     {
       "file": "ledger/2026/12/03/events.jsonl",
@@ -34,29 +34,33 @@
     {
       "file": "ledger/2026/12/08/events.jsonl",
       "sha256": "bea0a761480d3890df8eccb75ef13e6bfe53aff37b8437e481f7a06c2f373cef"
+    },
+    {
+      "file": "ledger/2026/12/09/events.jsonl",
+      "sha256": "3d56cfa8b0f2da87b64aba2c4346534163a1be90f64e9caec333f05ae7ca689b"
     }
   ],
-  "ticker_count": 9,
+  "ticker_count": 10,
   "views": {
     "BUG": {
       "file": "BUG.csv",
       "row_count": 1,
-      "sha256": "61adfe45d185da0e4e5678e970134c8dbbeecb64db3d4e3f611c9a742c4c903c"
+      "sha256": "67bb2ebddc5e77c7240e27e43e54be7bcd174c48535848c2c8c02046e2701497"
     },
     "CDW": {
       "file": "CDW.csv",
       "row_count": 4,
-      "sha256": "0dfa3df73b1ff74995e204e15f64f1bc823cec14241db4a5bba277774b32148b"
+      "sha256": "3a13d79b28f084e20bf0b0f451cdaa9f6749ca50537f8352267e41596dbdd415"
     },
     "DLTR": {
       "file": "DLTR.csv",
       "row_count": 1,
-      "sha256": "494b0e56a170fa44848050a9e1aa2f339813c3dc83e852201e21f4df416bb7e4"
+      "sha256": "64937b3a95bed69a00b97e7a163100f9b84314f95f14a6732cf2e00020cec1f9"
     },
     "EXPD": {
       "file": "EXPD.csv",
       "row_count": 1,
-      "sha256": "bc0facbe40300d97ef579029f8d1b6ceef08d7b1e0efddb77b2fedb2ccd500dd"
+      "sha256": "3df912b18dac41ff1c3aaf74d3f53e623ee3a78c135fe4c65f86dda5e7862be8"
     },
     "IR": {
       "file": "IR.csv",
@@ -66,25 +70,30 @@
     "MMM": {
       "file": "MMM.csv",
       "row_count": 1,
-      "sha256": "1bc67af3e3c5d9fe8d2e24143ba57199aba300d6c49f608eb6e9dd98556ed43f"
+      "sha256": "771f37596bb95c0218d93dbd8db71254e2be067d505fe4480f51639d24b49f9e"
     },
     "PPG": {
       "file": "PPG.csv",
       "row_count": 1,
-      "sha256": "60d9515b8e54802ae57a47839cee5181e0a1d27dd0f42e28a23fd9bc3fedfe4e"
+      "sha256": "8cac90d7dcc1a0767ff1dfbfd7b489d5b47ac160462acefa54acfefdf61aa2e5"
     },
     "ROP": {
       "file": "ROP.csv",
       "row_count": 1,
-      "sha256": "9dea4ef8834e19d53ff1345d683a3895a7443a810891a4ceb32cff39bf546212"
+      "sha256": "ed4bf1525be068d225ad818fbe6de2231d60005abc10e6984c35c6e219f80c5f"
     },
     "SO": {
       "file": "SO.csv",
       "row_count": 2,
-      "sha256": "8e87e33e0ad567c6a2baabef7fd5b7a0e18172813d98ebe286c3efff00b941f0"
+      "sha256": "0b06b6a32cc3342dc93c2f33ed2ad28093ca1470091f9cd4d44d6c214919eb1d"
+    },
+    "SPYV": {
+      "file": "SPYV.csv",
+      "row_count": 1,
+      "sha256": "a9261f4005eb1557ccec4d82dcba799008b9b970f0aadfc08eb69247c70c8996"
     }
   },
-  "model_selection_count": 28,
+  "model_selection_count": 30,
   "model_selection_view": {
     "file": "model-selections.csv",
     "fields": [
@@ -95,7 +104,7 @@
       "model_run_id",
       "selected_at"
     ],
-    "row_count": 28,
-    "sha256": "d343f4c315b205a8b4c59e4a2ebf22e9308341dc151653d03f3ae95ed4ca9a49"
+    "row_count": 30,
+    "sha256": "cc6b673bb468f73acd6bf390c7a10d51eafbdf3e6b0a23464861f17ded0d7171"
   }
 }
