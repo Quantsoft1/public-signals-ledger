@@ -1,2 +1,2 @@
-signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime
-eqs1_5e9e382dbd12d447a28a743ea04e99e9601c455440b141ef5d41aef21e10787b,IR,2026-12-01,2026-12-07,87.39,87.42,0.0003432887058016,closed,,2026-12-07,true,false,false
+signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime,core_methodology_version
+eqs1_5e9e382dbd12d447a28a743ea04e99e9601c455440b141ef5d41aef21e10787b,IR,2026-12-01,2026-12-07,87.39,87.42,0.0003432887058016,closed,,2026-12-07,true,false,false,1.0

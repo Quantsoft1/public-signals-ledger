@@ -1,2 +1,2 @@
-signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime
-eqs1_c88c95dc9b8151883424c479477faba8843e7805afad6cae94ca0db81b3d498d,ROP,2026-12-02,,475.26,,0.02371334,open,486.53,2026-12-08,true,true,true
+signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime,core_methodology_version
+eqs1_c88c95dc9b8151883424c479477faba8843e7805afad6cae94ca0db81b3d498d,ROP,2026-12-02,2026-12-09,475.26,482.2,0.0146025333501662,closed,,2026-12-09,true,true,true,1.0
