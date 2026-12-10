@@ -14,7 +14,7 @@
   h1, h2, p { margin: 0; }
   h2 { font: 700 clamp(1.15rem, 1rem + .55vw, 1.55rem)/1.15 var(--heading); letter-spacing: -.025em; }
   .overview { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .4rem 1.5rem; }
-  .metadata { display: flex; gap: .15rem 1rem; flex-wrap: wrap; font-size: .84rem; color: var(--ink); }
+  .metadata { font-size: .84rem; color: var(--ink); }
   .methodology-note { flex-basis: 100%; font-size: .76rem; white-space: nowrap; }
   .methodology-note a { color: inherit; font-weight: 700; text-underline-offset: .16em; }
   .methodology-note-short { display: none; }
@@ -202,7 +202,7 @@
 <main>
   <div class="overview">
     <h1 data-i18n="title">EyeQuant Public Signals</h1>
-    <p class="metadata"><span id="total"></span><span id="coverage"></span></p>
+    <p class="metadata"><span id="total"></span><span id="release-dates"></span></p>
     <p class="methodology-note">
       <span class="methodology-note-full" data-i18n="signalEvidence">All these ideas are encrypted and digitally signed to detect changes.</span>
       <span class="methodology-note-short" data-i18n="signalEvidenceShort">Encrypted, digitally signed ideas</span>
@@ -319,7 +319,10 @@
           filesVerification:"Files & verification",
           downloadZip:"↓ Download ZIP",
           selectedFiles:"selected",
-          releaseTotal:"signals in release",
+          releaseTotal:"signals",
+          releaseSingle:"signal",
+          dataAsOf:"data as of",
+          publishedOn:"published on",
           topLabel:"PUBLIC DATA", publication:"Publication", publicationRelease:"Publication Release", eyebrow:"Ledger transparency", title:"EyeQuant Public Signals", intro:"Closed, published and verifiable data.",
           changeLanguage:"Change language", filters:"Filters", statRows:"closed signals", statCoverage:"date coverage", statPublished:"latest publication", statEvidence:"evidence files", closedSignals:"Closed signals", exploreTab:"Explore data", verifyTab:"Verify publication", viewRelease:"View source on GitHub ↗", stepFile:"Choose a file", releaseLabel:"Ledger version", fileLabel:"CSV files", filePickerHint:"Choose one or more CSV files to view their data.", searchFiles:"Search CSVs by name", selectFiles:"Choose CSV files", filesSelected:"CSV files selected", noFilesFound:"No CSV files match that name.", noFilesSelected:"Choose one or more CSV files to view their data.", multipleFiles:"Multiple", multipleVerification:"Select one CSV to verify its SHA-256.", stepColumns:"Columns", selectAll:"Select all", clear:"Clear", columnsWait:"Columns will appear when a file loads.", preview:"Data preview", previewWait:"Choose a file to explore its data.", search:"Search ticker or value", filterTickers:"Filter tickers", findTicker:"Find a ticker", dateFrom:"Entry date from", dateTo:"Entry date to", tableWait:"The selected file data will appear here.", previous:"Previous", next:"Next", customDownload:"↓ Download selection", downloadReleaseFiles:"↓ Download release files",
           privacy:"Your custom CSV is prepared in your browser. The original file remains unchanged; custom downloads do not carry the original file hash.", verifyTitle:"Publication evidence", verifyIntro:"Compare the downloaded original CSV against the hash published with this release. A matching hash confirms the file bytes match that published hash; it does not establish a signature or verify how the release was published.", evidenceFiles:"Release evidence files", copySha:"Copy", copyShaFull:"Copy the full CSV SHA-256", copied:"Copied", copyFailed:"Copy failed", loading:"Loading…", noCatalog:"No CSV files are published yet.", catalogError:"Could not load the release catalog. Try again later.", rows:"rows", columnsAvailable:"columns available", showing:"Showing", of:"of", noMatches:"No rows match these filters.", noColumns:"Choose one or more columns to view the table.", page:"Page", tickerSelected:"tickers selected", noTickers:"No tickers found.", fileReady:"is ready to explore.", filesReady:"CSV files are ready to explore.", loadError:"Could not load this CSV. Check your connection or download the release ZIP.", loadingFile:"Loading CSV…", noHash:"No published hash is available for this CSV. The release ZIP is still available, but its integrity cannot be confirmed here.", hashMatch:"The original CSV SHA-256 matches the published {source} hash.", hashMismatch:"The downloaded CSV does not match the published {source} hash. The download remains available.", checkingHash:"Checking the original CSV against its published hash…", unavailableCrypto:"This browser cannot calculate SHA-256 here. The release ZIP is still available.", publishedBy:"Published", sourceGithub:"GitHub asset digest", sourceManifest:"release manifest", sourceChecksum:"checksum file", noEvidence:"No hash or evidence files were attached to this release. The release ZIP can still be downloaded.", datesUnavailable:"Date range unavailable", downloadStatus:"Custom CSV downloaded.", latest:"Latest"
@@ -338,7 +341,10 @@
           filesVerification:"Archivos y verificación",
           downloadZip:"↓ Descargar ZIP",
           selectedFiles:"seleccionados",
-          releaseTotal:"señales en la versión",
+          releaseTotal:"señales",
+          releaseSingle:"señal",
+          dataAsOf:"datos al",
+          publishedOn:"publicado el",
           topLabel:"DATOS PÚBLICOS", publication:"Publicación", publicationRelease:"Versión publicada", eyebrow:"Transparencia del ledger", title:"EyeQuant Public Signals", intro:"Datos cerrados, publicados y verificables.",
           changeLanguage:"Cambiar idioma", filters:"Filtros", statRows:"señales cerradas", statCoverage:"periodo cubierto", statPublished:"última publicación", statEvidence:"archivos de evidencia", closedSignals:"Señales cerradas", exploreTab:"Explorar datos", verifyTab:"Verificar publicación", viewRelease:"Ver fuente en GitHub ↗", stepFile:"Elige un archivo", releaseLabel:"Versión del ledger", fileLabel:"Archivos CSV", filePickerHint:"Elige uno o más archivos CSV para ver sus señales.", searchFiles:"Buscar CSV por nombre", selectFiles:"Elige archivos CSV", filesSelected:"archivos CSV seleccionados", noFilesFound:"Ningún CSV coincide con esa búsqueda.", noFilesSelected:"Elige uno o más CSV para ver sus datos.", multipleFiles:"Varios", multipleVerification:"Selecciona un CSV para verificar su SHA-256.", stepColumns:"Columnas", selectAll:"Seleccionar todas", clear:"Limpiar", columnsWait:"Las columnas aparecerán al cargar un archivo.", preview:"Vista previa", previewWait:"Elige un archivo para explorar sus datos.", search:"Buscar ticker o valor", filterTickers:"Filtrar tickers", findTicker:"Buscar ticker", dateFrom:"Fecha de entrada desde", dateTo:"Fecha de entrada hasta", tableWait:"Los datos del archivo seleccionado aparecerán aquí.", previous:"Anterior", next:"Siguiente", customDownload:"↓ Descargar selección", downloadReleaseFiles:"↓ Descargar archivos de la versión publicada",
           privacy:"El CSV personalizado se prepara en tu navegador. El archivo original no se modifica; las descargas personalizadas no conservan el hash del archivo original.", verifyTitle:"Evidencia de publicación", verifyIntro:"Compara el CSV original descargado con el hash publicado en esta versión. Una coincidencia confirma que los bytes del archivo corresponden a ese hash; no demuestra una firma ni verifica cómo se publicó la versión.", evidenceFiles:"Archivos de evidencia de la versión", copySha:"Copiar", copyShaFull:"Copiar el SHA-256 completo del CSV", copied:"Copiado", copyFailed:"No se pudo copiar", loading:"Cargando…", noCatalog:"Todavía no hay archivos CSV publicados.", catalogError:"No se pudo cargar el catálogo de publicaciones. Inténtalo más tarde.", rows:"filas", columnsAvailable:"columnas disponibles", showing:"Mostrando", of:"de", noMatches:"No hay filas que coincidan con estos filtros.", noColumns:"Elige una o más columnas para ver la tabla.", page:"Página", tickerSelected:"tickers seleccionados", noTickers:"No se encontraron tickers.", fileReady:"está listo para explorar.", filesReady:"Los archivos CSV están listos para explorar.", loadError:"No se pudo cargar este CSV. Comprueba la conexión o descarga el ZIP de la versión publicada.", loadingFile:"Cargando CSV…", noHash:"No hay un hash publicado para este CSV. El ZIP de la versión publicada sigue disponible, pero aquí no es posible confirmar su integridad.", hashMatch:"El SHA-256 del CSV original coincide con el hash publicado en {source}.", hashMismatch:"El CSV descargado no coincide con el hash publicado en {source}. Puedes descargarlo igualmente.", checkingHash:"Comparando el CSV original con su hash publicado…", unavailableCrypto:"Este navegador no puede calcular SHA-256 aquí. El ZIP de la versión publicada sigue disponible.", publishedBy:"Publicado", sourceGithub:"digest de GitHub", sourceManifest:"manifiesto del release", sourceChecksum:"archivo de checksums", noEvidence:"Esta publicación no incluye hashes ni archivos de evidencia. El ZIP de la versión publicada sigue disponible.", datesUnavailable:"Rango de fechas no disponible", downloadStatus:"CSV personalizado descargado.", latest:"Último"
@@ -696,37 +702,38 @@
         updateTickerLabel();
       }
       function updateTickerLabel() { $("#ticker-label").textContent = !tickers.size ? t("filterTickers") : `${tickers.size} ${t("tickerSelected")}`; }
+      function summaryDate(value) {
+        if (typeof value !== "string" || !value) return "";
+        const parsed = new Date(value);
+        if (Number.isNaN(parsed.valueOf())) return "";
+        const formatted = new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", timeZone: "UTC" }).format(parsed);
+        return language === "es" && !formatted.endsWith(".") ? `${formatted}.` : formatted;
+      }
+      async function loadReleaseCutoff(item) {
+        const manifest = item.evidence?.find(file => file.name === "views/manifest.json");
+        if (!manifest?.path || item.dataAsOf) return;
+        try {
+          const response = await fetch(manifest.path);
+          if (!response.ok) return;
+          item.dataAsOf = (await response.json()).as_of_date;
+        } catch {
+          return;
+        }
+        if (release === item) renderSummary();
+      }
       function renderSummary() {
         const files = signalFiles();
-        const total = Number.isFinite(release?.closedSignalCount) && release.closedSignalCount >= 0
-          ? release.closedSignalCount
-          : files.length && files.every(item => Number.isFinite(item.rowCount) && item.rowCount >= 0)
-            ? files.reduce((sum, item) => sum + item.rowCount, 0) : null;
+        const total = files.length && files.every(file => Number.isInteger(file.rowCount) && file.rowCount >= 0)
+          ? files.reduce((sum, file) => sum + file.rowCount, 0)
+          : null;
         if (!selectedFiles.length) fileMeta.textContent = t("noFilesSelected");
         else if (selectedFiles.length === 1) fileMeta.textContent = `${dataset.name} · CSV${headers.length ? ` · ${rows.length.toLocaleString(locale())} ${t("rows")}` : ""}`;
         else fileMeta.textContent = `${selectedFiles.length} ${t("filesSelected")}${headers.length ? ` · ${rows.length.toLocaleString(locale())} ${t("rows")}` : ""}`;
-        $("#total").textContent = total == null ? "" : `${total.toLocaleString(locale())} ${t("releaseTotal")}`;
-        const ranges = files.map(({ coverage }) => [
-          coverage?.start || coverage?.from || coverage?.start_date,
-          coverage?.end || coverage?.to || coverage?.end_date
-        ]);
-        const validDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value);
-        let from, to;
-        if (ranges.length && ranges.every(range => range.every(validDate))) {
-          from = ranges.map(([start]) => start).sort()[0];
-          to = ranges.map(([, end]) => end).sort().at(-1);
-        } else if (!showModelSelections) {
-          const di = entryDateIndex();
-          if (di >= 0) {
-            const dates = rows.map(row => row[di]).filter(validDate).sort();
-            from = dates[0];
-            to = dates.at(-1);
-          }
-        }
-        const isLatestRelease = release && release.tag === releases[0]?.tag;
-        const releaseDate = String(release?.publishedAt || "").slice(0, 10);
-        if (isLatestRelease && validDate(releaseDate)) to = releaseDate;
-        $("#coverage").textContent = from && to ? `${date(from)} – ${date(to)}` : "";
+        $("#total").textContent = total == null ? "" : `${total.toLocaleString(locale())} ${t(total === 1 ? "releaseSingle" : "releaseTotal")}`;
+        const cutoff = summaryDate(release?.dataAsOf);
+        const published = summaryDate(release?.publishedAt);
+        const dates = [cutoff && `${t("dataAsOf")} ${cutoff}`, published && `${t("publishedOn")} ${published}`].filter(Boolean);
+        $("#release-dates").textContent = dates.length ? `${total == null ? "" : " · "}${dates.join(" · ")}` : "";
         const csvHash = selectedFiles.length === 1 ? dataset?.hashes?.[0]?.hash : null;
         const archiveHash = release?.archive?.sha256;
         const hash = csvHash || archiveHash, hasHash = Boolean(hash), labels = hashLabels[language];
@@ -830,7 +837,9 @@
           showModelSelections = Boolean(restoredRelease && modelFile && (saved?.showModelSelections ?? legacyModelOnly));
           selectedFileIndexes = new Set(signalFiles().flatMap((file, index) => selectedNames.has(file.name) ? [index] : []));
           pendingRestoreState = showModelSelections || selectedFileIndexes.size ? saved : null;
-          renderReleases(); renderFiles(); renderReleaseDownloads(); await loadSelectedFiles();
+          renderReleases(); renderFiles(); renderReleaseDownloads();
+          loadReleaseCutoff(release);
+          await loadSelectedFiles();
           if (!showModelSelections && !selectedFileIndexes.size) savePreferences();
         } catch {
           catalogMessage = "catalogError";
@@ -850,6 +859,7 @@
         renderFiles();
         renderReleaseDownloads();
         applyFileSelection();
+        loadReleaseCutoff(release);
       });
       fileSearch.addEventListener("input", renderFiles);
       filePickerTrigger.addEventListener("click", event => {
