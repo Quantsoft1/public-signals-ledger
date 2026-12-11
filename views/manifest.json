@@ -22,11 +22,11 @@
     "select",
     "prime"
   ],
-  "generated_at_utc": "2026-12-10T12:55:35.393145+00:00",
-  "as_of_date": "2026-12-09",
-  "source_event_count": 16,
-  "open_signal_count": 7,
-  "closed_signal_count": 7,
+  "generated_at_utc": "2026-12-11T15:26:26.024178+00:00",
+  "as_of_date": "2026-12-10",
+  "source_event_count": 18,
+  "open_signal_count": 5,
+  "closed_signal_count": 9,
   "source_event_files": [
     {
       "file": "ledger/2026/12/03/events.jsonl",
@@ -43,6 +43,10 @@
     {
       "file": "ledger/2026/12/10/events.jsonl",
       "sha256": "9de2391e9ce1f62172cd97bdeb67fdaccb00f1f693383f0f8eca389c2fb4df13"
+    },
+    {
+      "file": "ledger/2026/12/11/events.jsonl",
+      "sha256": "cd2d38e26ba891d55ed69f9c2fa71464fc6cd574c74acb4823eee884025d9334"
     }
   ],
   "ticker_count": 10,
@@ -50,12 +54,12 @@
     "BUG": {
       "file": "BUG.csv",
       "row_count": 1,
-      "sha256": "4ea140c844897021c9e1213b11aa8f956ebcd510c60559598c31e4a965156714"
+      "sha256": "ae238faeb9f3609ea742dd3a4ea22bbea1fe04c52a1961c73cac41a1fb71b1f4"
     },
     "CDW": {
       "file": "CDW.csv",
       "row_count": 4,
-      "sha256": "30e535ab78fcf909ca14e6030838956a50444803f9cb17f1f12a4c2b541ffec1"
+      "sha256": "0611b703377f546ef5638ca301358fa4190651f54ba8e4e19994d675616f87ce"
     },
     "DLTR": {
       "file": "DLTR.csv",
@@ -65,7 +69,7 @@
     "EXPD": {
       "file": "EXPD.csv",
       "row_count": 1,
-      "sha256": "e3b1939f0c5df32cab5bd6597a1ff7778078c7990b35aec27a4b2a51cf921d18"
+      "sha256": "97882308c0d6127d8e56263eeab58fc1bb1530647c12191fe370ce86a55f0953"
     },
     "IR": {
       "file": "IR.csv",
@@ -75,12 +79,12 @@
     "MMM": {
       "file": "MMM.csv",
       "row_count": 1,
-      "sha256": "f5075beeb5cd7f72b8cfb1cb8d91792625bf88399b285a87a39240c8c9c8d315"
+      "sha256": "8661b20f89c814d75b26df4149e80791409e3d7d5fe02de372b5c831ce0d9b0a"
     },
     "PPG": {
       "file": "PPG.csv",
       "row_count": 1,
-      "sha256": "699d3025f4e25240d114fa6cae171eb5206861a91f3b50ab985c2c29a3896e9c"
+      "sha256": "009bcf0e48f7040497dff0e3a5b3e39e9535063f2c1cdaa67edc2e9e562af361"
     },
     "ROP": {
       "file": "ROP.csv",
@@ -90,12 +94,12 @@
     "SO": {
       "file": "SO.csv",
       "row_count": 2,
-      "sha256": "b0cb43138fa1d47d637d5d8c40474a650784008785c6a81b502f13502ae00ca4"
+      "sha256": "00fa28e1e625578e1037a249614edf7b6e1a48c152e3fcc919f8f567db30ded2"
     },
     "SPYV": {
       "file": "SPYV.csv",
       "row_count": 1,
-      "sha256": "dbac5ff43fa3ca510f95f1652fe25332a7e2b9598b56524f5b286e4c22b58bb0"
+      "sha256": "740c9842c3f904416f13e3cbde82f0872ce6221830bb519952c46053a90296d8"
     }
   },
   "model_selection_count": 30,

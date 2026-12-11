@@ -1,2 +1,2 @@
 signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime,core_methodology_version
-eqs1_7442072812809f55c93e83691b6e60ef5a33c227a77894072122a6ae288fbc65,PPG,2026-12-01,,124.3,,-0.00933226,open,123.14,2026-12-09,true,false,false,1.0
+eqs1_7442072812809f55c93e83691b6e60ef5a33c227a77894072122a6ae288fbc65,PPG,2026-12-01,,124.3,,-0.04955752,open,118.14,2026-12-10,true,false,false,1.0
