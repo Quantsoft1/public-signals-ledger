@@ -22,11 +22,11 @@
     "select",
     "prime"
   ],
-  "generated_at_utc": "2026-12-11T15:26:26.024178+00:00",
-  "as_of_date": "2026-12-10",
-  "source_event_count": 18,
-  "open_signal_count": 5,
-  "closed_signal_count": 9,
+  "generated_at_utc": "2026-12-14T13:41:51.968403+00:00",
+  "as_of_date": "2026-12-11",
+  "source_event_count": 19,
+  "open_signal_count": 4,
+  "closed_signal_count": 10,
   "source_event_files": [
     {
       "file": "ledger/2026/12/03/events.jsonl",
@@ -47,6 +47,10 @@
     {
       "file": "ledger/2026/12/11/events.jsonl",
       "sha256": "cd2d38e26ba891d55ed69f9c2fa71464fc6cd574c74acb4823eee884025d9334"
+    },
+    {
+      "file": "ledger/2026/12/14/events.jsonl",
+      "sha256": "31d5348b72e113db757970c3c516be3f80fc719a981a10334fcdbddabd5171de"
     }
   ],
   "ticker_count": 10,
@@ -69,7 +73,7 @@
     "EXPD": {
       "file": "EXPD.csv",
       "row_count": 1,
-      "sha256": "97882308c0d6127d8e56263eeab58fc1bb1530647c12191fe370ce86a55f0953"
+      "sha256": "eee7c302688aafc32f256fdbaf43153e2ee436cc8191574674f3f5514ebe872c"
     },
     "IR": {
       "file": "IR.csv",
@@ -79,12 +83,12 @@
     "MMM": {
       "file": "MMM.csv",
       "row_count": 1,
-      "sha256": "8661b20f89c814d75b26df4149e80791409e3d7d5fe02de372b5c831ce0d9b0a"
+      "sha256": "160999dae2f128ee9a4865954cb73a691843dc5780484e9e79313bcc3f0776b1"
     },
     "PPG": {
       "file": "PPG.csv",
       "row_count": 1,
-      "sha256": "009bcf0e48f7040497dff0e3a5b3e39e9535063f2c1cdaa67edc2e9e562af361"
+      "sha256": "100768a2c47e08f80fbf873e2e126fcd69a33913c4e5846e00c0e31357697d30"
     },
     "ROP": {
       "file": "ROP.csv",
@@ -94,12 +98,12 @@
     "SO": {
       "file": "SO.csv",
       "row_count": 2,
-      "sha256": "00fa28e1e625578e1037a249614edf7b6e1a48c152e3fcc919f8f567db30ded2"
+      "sha256": "e8c49697825a0138e08a7ef5d774562f86c9a34fb4ae94a193a7d1ec5ed157e3"
     },
     "SPYV": {
       "file": "SPYV.csv",
       "row_count": 1,
-      "sha256": "740c9842c3f904416f13e3cbde82f0872ce6221830bb519952c46053a90296d8"
+      "sha256": "36e1463031f43fba35d89b6936114b85ea907a397b4ec49cba49dd47698cd56e"
     }
   },
   "model_selection_count": 30,
