@@ -22,10 +22,10 @@
     "select",
     "prime"
   ],
-  "generated_at_utc": "2026-12-15T14:40:39.467587+00:00",
-  "as_of_date": "2026-12-14",
-  "source_event_count": 23,
-  "open_signal_count": 4,
+  "generated_at_utc": "2026-12-16T18:21:30.110274+00:00",
+  "as_of_date": "2026-12-15",
+  "source_event_count": 24,
+  "open_signal_count": 5,
   "closed_signal_count": 12,
   "source_event_files": [
     {
@@ -55,6 +55,10 @@
     {
       "file": "ledger/2026/12/15/events.jsonl",
       "sha256": "1f14109292be69c013da6278ebcd73c65ff7a0b1d8881c749d52b1cb6b21e070"
+    },
+    {
+      "file": "ledger/2026/12/16/events.jsonl",
+      "sha256": "abc280b0e3cc42e045f8c2af1ca370b38cad424bf559fc33c9a34424ff4db0be"
     }
   ],
   "ticker_count": 12,
@@ -62,12 +66,12 @@
     "BR": {
       "file": "BR.csv",
       "row_count": 1,
-      "sha256": "07f6ac55d326f8bfefac3cbc3d7749fc1cdbea254b0f5da57a8730f88fb0d1a7"
+      "sha256": "e85e7b594993bdeaa6d7858057ac25dde2c35a48b0b9b8be9f68313e49a5889b"
     },
     "BUG": {
       "file": "BUG.csv",
-      "row_count": 1,
-      "sha256": "ae238faeb9f3609ea742dd3a4ea22bbea1fe04c52a1961c73cac41a1fb71b1f4"
+      "row_count": 2,
+      "sha256": "068b39fc023a98160899586e7f6852f954c9842ed03710ee4d326e89edc3dd65"
     },
     "CDW": {
       "file": "CDW.csv",
@@ -92,7 +96,7 @@
     "MMM": {
       "file": "MMM.csv",
       "row_count": 1,
-      "sha256": "f3bbfc0dcf3d778b8ce922f3ae084789ae17bd3d6d64b1fd4d625a516290e48e"
+      "sha256": "a220148e97cc7e8bc3719eb25a0a8fc40db8fe75653af315b468875912d721b4"
     },
     "PPG": {
       "file": "PPG.csv",
@@ -117,10 +121,10 @@
     "TDY": {
       "file": "TDY.csv",
       "row_count": 1,
-      "sha256": "f672054a746dfbec68f6c56eef01903b7caa2935ecd9f3579240ac82d27186a2"
+      "sha256": "e81e588f0ee0edee2f3f7f9acfa830ef8ce5545eb02179930ea07adb3076ad18"
     }
   },
-  "model_selection_count": 33,
+  "model_selection_count": 35,
   "model_selection_view": {
     "file": "model-selections.csv",
     "fields": [
@@ -131,7 +135,7 @@
       "model_run_id",
       "selected_at"
     ],
-    "row_count": 33,
-    "sha256": "769934bf414e7d0f71cb422fd50bec67b8e556aef4cfe9eaafac312759df18eb"
+    "row_count": 35,
+    "sha256": "7b340ddf1f1da01b3f7d4400ea55090cc38f3978af2fcf90413d35c4646624b6"
   }
 }
