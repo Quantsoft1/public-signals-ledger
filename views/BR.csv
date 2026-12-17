@@ -1,2 +1,2 @@
 signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime,core_methodology_version
-eqs1_98c2f84d86774f3b910436974026d7d4110becbcb586137e1872831c72f35417,BR,2026-12-09,,193.71,,-0.01786175,open,190.25,2026-12-15,true,true,false,2.0
+eqs1_98c2f84d86774f3b910436974026d7d4110becbcb586137e1872831c72f35417,BR,2026-12-09,,193.71,,-0.01321563,open,191.15,2026-12-16,true,true,false,2.0
