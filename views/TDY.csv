@@ -1,2 +1,2 @@
 signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime,core_methodology_version
-eqs1_420a431fc939f53ff391d6e72e3abf911390c7bb25fc4bfec90e78c533866092,TDY,2026-12-08,,654.77,,0.00571193,open,658.51,2026-12-17,false,true,false,
+eqs1_420a431fc939f53ff391d6e72e3abf911390c7bb25fc4bfec90e78c533866092,TDY,2026-12-08,,654.77,,0.01713579,open,665.99,2026-12-18,false,true,false,
