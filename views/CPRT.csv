@@ -1,2 +1,2 @@
 signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime,core_methodology_version
-eqs1_9c24da30f441711dfa24d809793f029b5b2d0e32616ccb62a4d603926cb906cd,CPRT,2026-12-16,,32.43,,0.03083565,open,33.43,2026-12-21,true,false,false,2.0
+eqs1_9c24da30f441711dfa24d809793f029b5b2d0e32616ccb62a4d603926cb906cd,CPRT,2026-12-16,,32.43,,0.03546099,open,33.58,2026-12-22,true,false,false,2.0

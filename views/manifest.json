@@ -22,10 +22,10 @@
     "select",
     "prime"
   ],
-  "generated_at_utc": "2026-12-24T15:23:51.526693+00:00",
-  "as_of_date": "2026-12-21",
-  "source_event_count": 28,
-  "open_signal_count": 5,
+  "generated_at_utc": "2026-12-24T15:24:20.410297+00:00",
+  "as_of_date": "2026-12-22",
+  "source_event_count": 29,
+  "open_signal_count": 6,
   "closed_signal_count": 14,
   "source_event_files": [
     {
@@ -67,19 +67,23 @@
     {
       "file": "ledger/2026/12/24/152351518568/events.jsonl",
       "sha256": "408ef69af5a1df680e7c34fb13bb5b4f8e8f8c4d23edf807db56d1048dac9c92"
+    },
+    {
+      "file": "ledger/2026/12/24/152420394525/events.jsonl",
+      "sha256": "3ba475de90defc9f643fb91a819f88311185c962b3f0ecba041ed4f1f321dca5"
     }
   ],
-  "ticker_count": 13,
+  "ticker_count": 14,
   "views": {
     "BR": {
       "file": "BR.csv",
       "row_count": 1,
-      "sha256": "4f391797e8b1643d73b1011f8d15421d2ae1b4227aaf55814f5bb8e1e3e8d6a8"
+      "sha256": "151ea22311bc6b97cf032b5058f6657037b39ad190b3b0fc981ceb9b76450bf5"
     },
     "BUG": {
       "file": "BUG.csv",
       "row_count": 3,
-      "sha256": "a469750893b1f1031845719973340448d93cd786919c8e86c7cea271e46ee751"
+      "sha256": "b6fbd75bd0a5fc942adad56c31140c15729e8ac8532fae74ac414dc7bb180531"
     },
     "CDW": {
       "file": "CDW.csv",
@@ -89,7 +93,7 @@
     "CPRT": {
       "file": "CPRT.csv",
       "row_count": 1,
-      "sha256": "26350c485109c31af7e4b773d8a308340fcd8231f4d416e826cff8896cecb34f"
+      "sha256": "22a4bac1946a9476008cfc36623ae0705408868aa3ca13a2333cf56fd18f26d2"
     },
     "DLTR": {
       "file": "DLTR.csv",
@@ -121,6 +125,11 @@
       "row_count": 1,
       "sha256": "e6b08bf88ab33b21f891f911c895e17405c85cacc1ef86a5c919924805d50da0"
     },
+    "SKYY": {
+      "file": "SKYY.csv",
+      "row_count": 1,
+      "sha256": "cea85b965b26905d68e75795db2e150640ae8f7ffa16292ce99bfdf424d18025"
+    },
     "SO": {
       "file": "SO.csv",
       "row_count": 2,
@@ -134,10 +143,10 @@
     "TDY": {
       "file": "TDY.csv",
       "row_count": 1,
-      "sha256": "bc46c96e76c0cf22a1643e8dc5e08ea320733af1b5c326792b6caac6d9d5d67e"
+      "sha256": "ff428094b3a70ca81a2495379bc4410a32bb57ce80455377a3e5ace1069ed691"
     }
   },
-  "model_selection_count": 39,
+  "model_selection_count": 41,
   "model_selection_view": {
     "file": "model-selections.csv",
     "fields": [
@@ -148,7 +157,7 @@
       "model_run_id",
       "selected_at"
     ],
-    "row_count": 39,
-    "sha256": "0c92801f3883e20fc40708c9b3931d12f60d4109c854ab2a6300cdeec2b250e4"
+    "row_count": 41,
+    "sha256": "500603c11da9018ab6debe6a557b747f4be6ba3470246683e796a55725d52bf8"
   }
 }

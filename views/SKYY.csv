@@ -1,0 +1,2 @@
+signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime,core_methodology_version
+eqs1_d3535126886643b2edd485d285f38844e55702d9a05b9a7cdcc8b00ed971e429,SKYY,2026-12-18,,162.2,,-0.00782984,open,160.93,2026-12-22,true,true,false,2.0
