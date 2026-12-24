@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -245,7 +246,25 @@ jobs:
             catalog.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
             fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(catalog, null, 2));
       - uses: actions/upload-pages-artifact@v3
+        id: upload
         with:
           path: ${{ steps.stage.outputs.directory }}
+      - name: Wait for the Pages artifact to be listed
+        uses: actions/github-script@v7
+        env:
+          PAGES_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        with:
+          script: |
+            const artifactId = process.env.PAGES_ARTIFACT_ID;
+            if (!artifactId) throw new Error('Pages upload did not return an artifact ID.');
+            const query = { ...context.repo, run_id: context.runId, name: 'github-pages' };
+
+            // GitHub can finish the upload before the artifact appears in the run's listing.
+            for (let attempt = 0; attempt <= 12; attempt++) {
+              const { data } = await github.rest.actions.listWorkflowRunArtifacts(query);
+              if (data.artifacts.some(artifact => String(artifact.id) === artifactId && !artifact.expired)) return;
+              if (attempt < 12) await new Promise(resolve => setTimeout(resolve, 5000));
+            }
+            throw new Error('GitHub did not list the uploaded Pages artifact within 60 seconds.');
       - id: deployment
         uses: actions/deploy-pages@v4
