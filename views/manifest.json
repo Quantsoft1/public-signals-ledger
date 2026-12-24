@@ -22,8 +22,8 @@
     "select",
     "prime"
   ],
-  "generated_at_utc": "2026-12-17T13:58:51.774341+00:00",
-  "as_of_date": "2026-12-16",
+  "generated_at_utc": "2026-12-24T15:22:38.670779+00:00",
+  "as_of_date": "2026-12-17",
   "source_event_count": 26,
   "open_signal_count": 3,
   "closed_signal_count": 14,
@@ -70,7 +70,7 @@
     "BR": {
       "file": "BR.csv",
       "row_count": 1,
-      "sha256": "dc372da7b8a1e4ac587c5329cf661e3b6e50879f58dc7728b4d7fb8b7f80749e"
+      "sha256": "8d85433c3d2e5cd40572c6b43e6e17c2ca798ecaae7292f8e5434397de8faf39"
     },
     "BUG": {
       "file": "BUG.csv",
@@ -125,7 +125,7 @@
     "TDY": {
       "file": "TDY.csv",
       "row_count": 1,
-      "sha256": "774d7033658da1f7ca53dcca695d91bb6f0443e5e6c1d916c7134e1665930ec4"
+      "sha256": "57a24c2cc2d04840ed50c7f02913264c5e7e035ff0fbf161ebfbf2ee59ce939a"
     }
   },
   "model_selection_count": 35,
