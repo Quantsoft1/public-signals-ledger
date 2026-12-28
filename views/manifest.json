@@ -22,8 +22,8 @@
     "select",
     "prime"
   ],
-  "generated_at_utc": "2026-12-24T15:24:20.410297+00:00",
-  "as_of_date": "2026-12-22",
+  "generated_at_utc": "2026-12-28T16:30:57.257893+00:00",
+  "as_of_date": "2026-12-23",
   "source_event_count": 29,
   "open_signal_count": 6,
   "closed_signal_count": 14,
@@ -71,6 +71,10 @@
     {
       "file": "ledger/2026/12/24/152420394525/events.jsonl",
       "sha256": "3ba475de90defc9f643fb91a819f88311185c962b3f0ecba041ed4f1f321dca5"
+    },
+    {
+      "file": "ledger/2026/12/28/events.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ],
   "ticker_count": 14,
@@ -78,12 +82,12 @@
     "BR": {
       "file": "BR.csv",
       "row_count": 1,
-      "sha256": "151ea22311bc6b97cf032b5058f6657037b39ad190b3b0fc981ceb9b76450bf5"
+      "sha256": "f7b4e2aaad033146a38e8d7fd32e8a195eb820e45d27cab76ae17e77f3a6be6e"
     },
     "BUG": {
       "file": "BUG.csv",
       "row_count": 3,
-      "sha256": "b6fbd75bd0a5fc942adad56c31140c15729e8ac8532fae74ac414dc7bb180531"
+      "sha256": "e37e42c266d4b1d194e3d928a771a25d046660f672bd008d4f330ee2abcf5776"
     },
     "CDW": {
       "file": "CDW.csv",
@@ -93,7 +97,7 @@
     "CPRT": {
       "file": "CPRT.csv",
       "row_count": 1,
-      "sha256": "22a4bac1946a9476008cfc36623ae0705408868aa3ca13a2333cf56fd18f26d2"
+      "sha256": "d33f2a79596fd8403c906e366a70acc10ef8875e12b0c722e4b729d5c68edff4"
     },
     "DLTR": {
       "file": "DLTR.csv",
@@ -128,7 +132,7 @@
     "SKYY": {
       "file": "SKYY.csv",
       "row_count": 1,
-      "sha256": "cea85b965b26905d68e75795db2e150640ae8f7ffa16292ce99bfdf424d18025"
+      "sha256": "9f995bde0e68e31f5e340108302962a0f153cd4c9e7afca783e678788e5b3867"
     },
     "SO": {
       "file": "SO.csv",
@@ -143,7 +147,7 @@
     "TDY": {
       "file": "TDY.csv",
       "row_count": 1,
-      "sha256": "ff428094b3a70ca81a2495379bc4410a32bb57ce80455377a3e5ace1069ed691"
+      "sha256": "7f9e3923136fd44676d253dfb2b8608b82480d0e14904c340817fca9b1e7a4c1"
     }
   },
   "model_selection_count": 41,
@@ -158,6 +162,6 @@
       "selected_at"
     ],
     "row_count": 41,
-    "sha256": "500603c11da9018ab6debe6a557b747f4be6ba3470246683e796a55725d52bf8"
+    "sha256": "fb1e9ed5e17d172a2778d9e4bca1b0dfe374e6770925f634b821b6a194751828"
   }
 }
