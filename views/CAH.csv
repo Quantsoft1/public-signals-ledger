@@ -1,0 +1,2 @@
+signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime,core_methodology_version
+eqs1_b7a10fb5133e552377d346d54b40ceb29d2cc371972f1d4018c4d7e7fa71bf15,CAH,2026-12-24,,280.99,,-0.00434179,open,279.77,2026-12-28,true,true,false,2.0

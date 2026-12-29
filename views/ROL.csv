@@ -1,0 +1,2 @@
+signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime,core_methodology_version
+eqs1_60e7ebc304d24ffe9744906e1519cde1c222a5820eef76ea5d909f99e22e5ca5,ROL,2026-12-24,,38.74,,-0.00077439,open,38.71,2026-12-28,false,true,false,

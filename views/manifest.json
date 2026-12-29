@@ -22,11 +22,11 @@
     "select",
     "prime"
   ],
-  "generated_at_utc": "2026-12-28T16:30:57.257893+00:00",
-  "as_of_date": "2026-12-23",
-  "source_event_count": 29,
-  "open_signal_count": 6,
-  "closed_signal_count": 14,
+  "generated_at_utc": "2026-12-29T14:02:03.475720+00:00",
+  "as_of_date": "2026-12-28",
+  "source_event_count": 38,
+  "open_signal_count": 11,
+  "closed_signal_count": 16,
   "source_event_files": [
     {
       "file": "ledger/2026/12/03/events.jsonl",
@@ -75,29 +75,43 @@
     {
       "file": "ledger/2026/12/28/events.jsonl",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "ledger/2026/12/29/events.jsonl",
+      "sha256": "cf40cb0f0c5d826a69711c4dd1a4ba30b5b117921e54d8a04eca55efab5bbef3"
     }
   ],
-  "ticker_count": 14,
+  "ticker_count": 20,
   "views": {
     "BR": {
       "file": "BR.csv",
       "row_count": 1,
-      "sha256": "f7b4e2aaad033146a38e8d7fd32e8a195eb820e45d27cab76ae17e77f3a6be6e"
+      "sha256": "ebb111fe6b8b267b6982fc40fc137b1e5fc392c012ccf2c27f3f8f0338ff0f46"
     },
     "BUG": {
       "file": "BUG.csv",
       "row_count": 3,
-      "sha256": "e37e42c266d4b1d194e3d928a771a25d046660f672bd008d4f330ee2abcf5776"
+      "sha256": "41a59ac0980970bb4adbf1b298bfb6712e9e8a9083fe658745dc8c13fcef4052"
+    },
+    "CAH": {
+      "file": "CAH.csv",
+      "row_count": 1,
+      "sha256": "b6962d886b9f48cc832d9ec57c91e4c95a61dbd5f235c5ad293c500444454532"
     },
     "CDW": {
       "file": "CDW.csv",
-      "row_count": 4,
-      "sha256": "0611b703377f546ef5638ca301358fa4190651f54ba8e4e19994d675616f87ce"
+      "row_count": 5,
+      "sha256": "f9902b42ee410a88ca4d2fdae9fb9614d6aacf18f3585574cb8eefd17b652922"
+    },
+    "CHRW": {
+      "file": "CHRW.csv",
+      "row_count": 1,
+      "sha256": "0c940143517568fa88ccb06925dbec02ef086ec045a1a3fbec1a9e9d3c37d55a"
     },
     "CPRT": {
       "file": "CPRT.csv",
       "row_count": 1,
-      "sha256": "d33f2a79596fd8403c906e366a70acc10ef8875e12b0c722e4b729d5c68edff4"
+      "sha256": "53ca8e98823faf30a6ee1111b57fc0831d87662f79c917cd7895e8bfdc5220ff"
     },
     "DLTR": {
       "file": "DLTR.csv",
@@ -119,10 +133,25 @@
       "row_count": 1,
       "sha256": "36d7998f6b58899eedcfed47092440ac7bcc6bf3fa45e93ea003f6f8390892a5"
     },
+    "OKE": {
+      "file": "OKE.csv",
+      "row_count": 1,
+      "sha256": "777d40269182ef6371c0ec4f426260bbd9f9db81510bb97b429db91228219845"
+    },
     "PPG": {
       "file": "PPG.csv",
       "row_count": 1,
       "sha256": "888df389c2d1dbd7620c09efc71ab62dc40178ac129979a937f93e2b368980fa"
+    },
+    "PWR": {
+      "file": "PWR.csv",
+      "row_count": 1,
+      "sha256": "639920a0a138c94950eb0f9ddde38e75febef5eab7ef3f36e397cb9747ca43fe"
+    },
+    "ROL": {
+      "file": "ROL.csv",
+      "row_count": 1,
+      "sha256": "fc374d708515f1799cee7b6e0d1ed525e6313fd78a6364275274a9a5b573f083"
     },
     "ROP": {
       "file": "ROP.csv",
@@ -132,7 +161,7 @@
     "SKYY": {
       "file": "SKYY.csv",
       "row_count": 1,
-      "sha256": "9f995bde0e68e31f5e340108302962a0f153cd4c9e7afca783e678788e5b3867"
+      "sha256": "592415e1d02dd24338e770ae1fe1b4aed63c0a63362f1329e5c993cf9d6a742a"
     },
     "SO": {
       "file": "SO.csv",
@@ -144,13 +173,18 @@
       "row_count": 1,
       "sha256": "36e1463031f43fba35d89b6936114b85ea907a397b4ec49cba49dd47698cd56e"
     },
+    "T": {
+      "file": "T.csv",
+      "row_count": 1,
+      "sha256": "80e95bced1a5958a3a79bbd4f53d9a286ecaf34aca0bdf79ac9fc94a653e3653"
+    },
     "TDY": {
       "file": "TDY.csv",
       "row_count": 1,
-      "sha256": "7f9e3923136fd44676d253dfb2b8608b82480d0e14904c340817fca9b1e7a4c1"
+      "sha256": "73fb0fb56f099774a4950ecc4550b9bf684729ed5dcbae9fc1e5cff1e8f5a595"
     }
   },
-  "model_selection_count": 41,
+  "model_selection_count": 52,
   "model_selection_view": {
     "file": "model-selections.csv",
     "fields": [
@@ -161,7 +195,7 @@
       "model_run_id",
       "selected_at"
     ],
-    "row_count": 41,
-    "sha256": "fb1e9ed5e17d172a2778d9e4bca1b0dfe374e6770925f634b821b6a194751828"
+    "row_count": 52,
+    "sha256": "a24df3caf947bcbeb640cc43a0bce6e7f8e63540678d5427be1be7c7364c3d3c"
   }
 }

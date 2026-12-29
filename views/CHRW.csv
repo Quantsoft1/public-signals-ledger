@@ -1,0 +1,2 @@
+signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime,core_methodology_version
+eqs1_3c444efa623de71bc5823c9b94adfbb18e31bbe69dcfad456facb79ded040ca9,CHRW,2026-12-23,,148.4,,-0.006469,open,147.44,2026-12-28,true,true,true,2.0

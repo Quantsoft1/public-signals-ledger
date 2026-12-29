@@ -1,0 +1,2 @@
+signal_id,ticker,entry_date,exit_date,entry_price,exit_price,variation,status,current_price,as_of_date,core,select,prime,core_methodology_version
+eqs1_2c849751e1909fb36971cffad18333c313b79406953b6776da6d668881514cf0,PWR,2026-12-24,,666.0,,0.00471471,open,669.14,2026-12-28,true,true,false,2.0
